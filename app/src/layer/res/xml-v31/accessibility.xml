@@ -1,7 +1,7 @@
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
  android:description="@string/access_desc" android:summary="@string/access_summary"
  android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeWindowsChanged|typeViewScrolled"
- android:accessibilityFeedbackType="feedbackGeneric" android:notificationTimeout="120"
+ android:accessibilityFeedbackType="feedbackGeneric" android:notificationTimeout="0"
  android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows"
  android:canRetrieveWindowContent="true" android:isAccessibilityTool="false"
  android:settingsActivity="io.github.d4vram369.museful.HomeActivity"/>

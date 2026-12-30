@@ -43,7 +43,12 @@ final class Actions {
             intent=new Intent(c,"notes".equals(id)?NotesActivity.class:"remind".equals(id)?RemindersActivity.class:ToolsActivity.class);
             intent.putExtra("tool",id);
         }
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        if(!(c instanceof android.app.Activity)){
+            // Desde la capa: sin animación, para que WhatsApp no se deslice y asome lo tapado.
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_NO_ANIMATION);
+            // Solo en pantallas propias: así «atrás» vuelve a WhatsApp y no a la portada de Museful.
+            if(!"app".equals(id))intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK).putExtra("layer",true);
+        }
         Ui.launch(c,intent);
     }
 }

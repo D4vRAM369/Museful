@@ -18,6 +18,21 @@ final class Layer {
             if(service(c).equals(ComponentName.unflattenFromString(name)))return true;
         return false;
     }
+    /** Lo asigna MuseService: vuelve a tapar los botones antes de que WhatsApp sea visible. */
+    static Runnable cover;
+    /** Si la pantalla se abrió desde la capa, «atrás» trae WhatsApp ya tapado y sin animación. */
+    static void returnOnBack(Activity a){
+        // ponytail: antes de Android 13 se usa el «atrás» normal, que deja ver los originales un instante.
+        if(android.os.Build.VERSION.SDK_INT<33||!a.getIntent().getBooleanExtra("layer",false))return;
+        a.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,()->{
+            Intent whatsapp=a.getPackageManager().getLaunchIntentForPackage("com.whatsapp");
+            if(whatsapp==null){a.finish();return;}
+            if(cover!=null)cover.run();
+            a.startActivity(whatsapp.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION));
+            // Cerrar a la vez reactivaría la animación.
+            a.getWindow().getDecorView().postDelayed(a::finishAndRemoveTask,500);
+        });
+    }
     // Android no deja conceder accesibilidad desde un diálogo: se explica y se abre Ajustes.
     static void request(Activity a){
         new AlertDialog.Builder(a).setTitle("Permiso de Accesibilidad")

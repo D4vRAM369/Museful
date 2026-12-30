@@ -23,6 +23,9 @@ public final class MuseService extends AccessibilityService implements SharedPre
     };
     private boolean screenReceiver;
     private final Runnable refresh=this::refresh;
+    private int[][] last;       // última posición conocida de los dos botones
+    private long hold;          // hasta cuándo conservar la capa mientras WhatsApp vuelve
+    private long leaving;       // cuándo dejaron de verse los botones dentro de WhatsApp
     @Override protected void onServiceConnected(){
         windows=getSystemService(WindowManager.class);settings=Actions.prefs(this);
         settings.registerOnSharedPreferenceChangeListener(this);
@@ -32,14 +35,16 @@ public final class MuseService extends AccessibilityService implements SharedPre
             else registerReceiver(screenOff,filter);
             screenReceiver=true;
         }
+        Layer.cover=this::cover;
         refresh();
     }
     @Override public void onAccessibilityEvent(AccessibilityEvent event){
         // No event text or source content is retained.
         // No borrar según el paquete del evento: nuestras propias ventanas también lo emiten y
         // provocaban un bucle de parpadeo. refresh() comprueba qué aplicación está activa.
-        boolean changed=event.getEventType()==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
-        handler.removeCallbacks(refresh);handler.postDelayed(refresh,changed?0:100);
+        if(event.getEventType()==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED){handler.removeCallbacks(refresh);refresh();}
+        // Agrupa avisos sin aplazarse: durante una animación llegan sin pausa.
+        else if(!handler.hasCallbacks(refresh))handler.postDelayed(refresh,50);
     }
     @Override public void onInterrupt(){clear();}
     @Override public void onSharedPreferenceChanged(SharedPreferences p,String key){clear();handler.removeCallbacks(refresh);handler.post(refresh);}
@@ -54,6 +59,19 @@ public final class MuseService extends AccessibilityService implements SharedPre
         }
         for(AccessibilityNodeInfo n:nodes)n.recycle();return found;
     }
+    private void cover(){
+        if(last==null||windows==null||!settings.getBoolean("enabled",true))return;
+        hold=SystemClock.uptimeMillis()+600;
+        place(0,last[0]);place(1,last[1]);
+        handler.postDelayed(refresh,650);
+    }
+    private void left(){if(SystemClock.uptimeMillis()>=hold)clear();}
+    /** Los originales tardan en ocultarse al cambiar de pestaña: la capa espera a que terminen. */
+    private void hidden(){
+        long now=SystemClock.uptimeMillis();
+        if(leaving==0)leaving=now;
+        if(now-leaving>=150)left();else handler.postDelayed(refresh,50);
+    }
     private void refresh(){
         if(windows==null||settings==null||getSystemService(android.app.KeyguardManager.class).isKeyguardLocked()||!settings.getBoolean("enabled",true)){clear();return;}
         List<AccessibilityWindowInfo> all=getWindows();
@@ -61,15 +79,16 @@ public final class MuseService extends AccessibilityService implements SharedPre
             if(w.getType()==AccessibilityWindowInfo.TYPE_INPUT_METHOD){clear();return;}
         }
         AccessibilityNodeInfo root=getRootInActiveWindow();
-        if(root==null){clear();return;}
+        if(root==null){left();return;}
         try{
-            if(!"com.whatsapp".contentEquals(root.getPackageName()==null?"":root.getPackageName())){clear();return;}
+            if(!"com.whatsapp".contentEquals(root.getPackageName()==null?"":root.getPackageName())){left();return;}
             int[] a=rect(root,"fab_third",true),b=rect(root,"extended_mini_fab",true),chat=rect(root,"fab",true);
             // The search control plus three independent FABs identify the known home layout.
-            if(rect(root,"search_bar_inner_layout",true)==null){clear();return;}
+            if(rect(root,"search_bar_inner_layout",true)==null){hidden();return;}
             Rect screen=windows.getCurrentWindowMetrics().getBounds();
             float density=getResources().getDisplayMetrics().density;
-            if(!Placement.valid(a,b,chat,screen.width(),screen.height(),density)){clear();return;}
+            if(!Placement.valid(a,b,chat,screen.width(),screen.height(),density)){hidden();return;}
+            leaving=0;last=new int[][]{a,b};
             place(0,a);place(1,b);
         }catch(RuntimeException e){clear();}
         finally{root.recycle();}
@@ -91,7 +110,8 @@ public final class MuseService extends AccessibilityService implements SharedPre
     private Button shortcut(int slot,String id){
         Button button=new Button(this);button.setAllCaps(false);button.setIncludeFontPadding(false);button.setPadding(0,0,0,0);
         button.setMinWidth(0);button.setMinHeight(0);button.setMinimumWidth(0);button.setMinimumHeight(0);
-        button.setOnClickListener(v->{clear();Actions.launch(this,slot);});
+        // Sin clear(): destaparía los botones de WhatsApp antes de abrirse el destino. refresh() la retira después.
+        button.setOnClickListener(v->Actions.launch(this,slot));
         GradientDrawable bg=new GradientDrawable();bg.setColor(slot==0?0xff174b3e:0xffc5f580);bg.setCornerRadius(Ui.dp(this,13));
         button.setBackground(bg);button.setTextSize(22);button.setTextColor(slot==0?0xffdfff9c:0xff17372c);
         button.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
@@ -109,7 +129,7 @@ public final class MuseService extends AccessibilityService implements SharedPre
         return button;
     }
     @Override public void onConfigurationChanged(Configuration c){
-        super.onConfigurationChanged(c);clear();handler.removeCallbacks(refresh);handler.postDelayed(refresh,100);
+        super.onConfigurationChanged(c);last=null;clear();handler.removeCallbacks(refresh);handler.postDelayed(refresh,100);
     }
     // Accessibility bounds are physical screen coordinates, including in RTL layouts.
     @android.annotation.SuppressLint("RtlHardcoded")
@@ -131,6 +151,7 @@ public final class MuseService extends AccessibilityService implements SharedPre
     }
     @Override public boolean onUnbind(Intent i){handler.removeCallbacksAndMessages(null);clear();return super.onUnbind(i);}
     @Override public void onDestroy(){
+        Layer.cover=null;
         handler.removeCallbacksAndMessages(null);clear();
         if(settings!=null)settings.unregisterOnSharedPreferenceChangeListener(this);
         if(screenReceiver){unregisterReceiver(screenOff);screenReceiver=false;}

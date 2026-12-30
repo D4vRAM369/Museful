@@ -7,7 +7,7 @@ import android.widget.*;
 
 public final class ToolsActivity extends Activity {
     @Override public void onCreate(Bundle state){
-        super.onCreate(state);getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        super.onCreate(state);Layer.returnOnBack(this);getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
         String tool=getIntent().getStringExtra("tool");
         if("direct".equals(tool)){
             LinearLayout box=Ui.page(this,"Chat sin guardar","Introduce el prefijo internacional. WhatsApp confirmará el destino.");

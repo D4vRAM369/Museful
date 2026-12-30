@@ -7,7 +7,7 @@ import java.util.*;
 
 public final class RemindersActivity extends Activity {
     private Calendar selected;
-    @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);}
+    @Override public void onCreate(Bundle b){super.onCreate(b);Layer.returnOnBack(this);getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);}
     @Override protected void onResume(){super.onResume();show();if(getIntent().getBooleanExtra("from_note",false)){getIntent().removeExtra("from_note");create();}}
     private void show(){
         LinearLayout box=Ui.page(this,"RemindMe","Avisos locales de horario aproximado. Android puede retrasarlos para ahorrar batería.");

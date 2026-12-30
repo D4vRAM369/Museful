@@ -17,7 +17,7 @@ public final class NotesActivity extends Activity {
     private AlertDialog dialog;
     private final Runnable expire = () -> lock("Sesión bloqueada. Los cambios sin guardar se han descartado.");
     @Override public void onCreate(Bundle state) {
-        super.onCreate(state); getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        super.onCreate(state);Layer.returnOnBack(this); getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         showLocked("Las notas se guardan cifradas en este dispositivo. Sin recuperación ni copia de seguridad.");
     }
     @Override protected void onResume() { super.onResume(); active=true; if(authorized){authorized=false;if(SystemClock.elapsedRealtime()<unlockDeadline)openVault();} }
