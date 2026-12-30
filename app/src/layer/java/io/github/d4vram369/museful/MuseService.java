@@ -27,7 +27,7 @@ public final class MuseService extends AccessibilityService implements SharedPre
     private FrameLayout mask;   // columna por la que se deslizan los originales al cambiar de panel
     private int[][] seen;       // posición nueva a la espera de confirmarse
     private long since;
-    private View first,second,pencil,cap; // dentro de la máscara: atajos, lápiz de Novedades y borde del botón verde
+    private View second,pencil,cap,floor; // dentro de la máscara: atajo inferior, lápiz de Novedades y borde del botón verde
     private boolean chats=true; // si el último panel visto era «Chats»
     private boolean news;       // si era Novedades, con su lápiz en el lugar de Muse
     private long hold;          // hasta cuándo conservar la capa mientras WhatsApp vuelve
@@ -65,6 +65,7 @@ public final class MuseService extends AccessibilityService implements SharedPre
         List<AccessibilityNodeInfo> nodes=root.findAccessibilityNodeInfosByViewId("com.whatsapp:id/"+id);
         int[] found=null;
         for(AccessibilityNodeInfo n:nodes){
+            n.refresh(); // sin esto pueden llegar posiciones guardadas a mitad de una animación
             if(n.isVisibleToUser()&&(!clickable||n.isClickable())){
                 if(found!=null){for(AccessibilityNodeInfo v:nodes)v.recycle();return null;}
                 Rect r=new Rect();n.getBoundsInScreen(r);found=new int[]{r.left,r.top,r.right,r.bottom};
@@ -112,7 +113,7 @@ public final class MuseService extends AccessibilityService implements SharedPre
     /** Guarda las posiciones para poder tapar desde el primer cambio, aunque WhatsApp se abra en otro panel. */
     private void remember(int[] a,int[] b,int[] chat){
         if(last!=null&&Arrays.equals(last[0],a)&&Arrays.equals(last[1],b)&&Arrays.equals(last[2],chat))return;
-        last=new int[][]{a,b,chat};if(mask!=null){drop(mask);mask=null;}
+        last=new int[][]{a,b,chat};unmask();
         Rect screen=windows.getCurrentWindowMetrics().getBounds();
         StringBuilder text=new StringBuilder(screen.width()+","+screen.height());
         for(int[] box:last)for(int v:box)text.append(',').append(v);
@@ -133,14 +134,20 @@ public final class MuseService extends AccessibilityService implements SharedPre
         if(mask!=null||last==null)return;
         if("original".equals(Actions.get(this,0))&&"original".equals(Actions.get(this,1)))return;
         int pad=Ui.dp(this,3),left=Math.min(last[0][0],last[1][0])-pad,top=last[0][1]-pad;
-        FrameLayout view=new FrameLayout(this);view.setBackgroundColor(background());view.setAlpha(0);
+        FrameLayout view=new FrameLayout(this);view.setAlpha(0);
+        View back=new View(this);back.setBackgroundColor(background());
+        view.addView(back,new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,last[2][1]-top));
+        // En Comunidades no hay botón verde: ese borde se tapa con el color del fondo.
+        floor=new View(this);floor.setBackgroundColor(background());floor.setVisibility(View.INVISIBLE);
+        FrameLayout.LayoutParams low=new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,Ui.dp(this,13));
+        low.topMargin=last[2][1]-top;view.addView(floor,low);
         view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        first=drawn(0);second=drawn(1);
+        second=drawn(1);
         ImageView edit=new ImageView(this);edit.setImageResource(R.drawable.ic_pencil);edit.setScaleType(ImageView.ScaleType.CENTER);
         edit.setBackground(round(0xff20262a,13));edit.setVisibility(View.INVISIBLE);pencil=edit;
         // Los originales nacen sobre el borde superior del botón verde: la máscara continúa dibujando ese borde.
         cap=new View(this);cap.setBackground(round(0xff20bf64,16));cap.setVisibility(View.INVISIBLE);
-        View[] parts={first,second,pencil,cap};int[][] boxes={last[0],last[1],last[1],last[2]};
+        View[] parts={drawn(0),second,pencil,cap};int[][] boxes={last[0],last[1],last[1],last[2]};
         for(int i=0;i<4;i++){
             int[] box=boxes[i];
             FrameLayout.LayoutParams at=new FrameLayout.LayoutParams(box[2]-box[0],box[3]-box[1],Gravity.TOP|Gravity.LEFT);
@@ -150,6 +157,7 @@ public final class MuseService extends AccessibilityService implements SharedPre
         lp.flags|=WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;lp.setTitle("Museful máscara");
         try{windows.addView(view,lp);mask=view;}catch(RuntimeException ignored){}
     }
+    private void unmask(){if(mask!=null){drop(mask);mask=null;}}
     private View drawn(int slot){
         String id=Actions.get(this,slot);
         return "original".equals(id)||"hide".equals(id)?new View(this):shortcut(slot,id);
@@ -165,22 +173,24 @@ public final class MuseService extends AccessibilityService implements SharedPre
     private void show(){
         if(last==null)return;
         boolean pen=!chats&&news;
+        if(mask!=null){ // antes que los botones, que tardan más
+            second.setVisibility(pen?View.INVISIBLE:View.VISIBLE);pencil.setVisibility(pen?View.VISIBLE:View.INVISIBLE);
+            mask.setAlpha(1);
+        }
         place(0,last[0]);if(pen)clear(1);else place(1,last[1]);
-        if(mask==null)return;
-        second.setVisibility(pen?View.INVISIBLE:View.VISIBLE);pencil.setVisibility(pen?View.VISIBLE:View.INVISIBLE);
-        mask.setAlpha(1);
     }
     private static boolean same(int[][] a,int[][] b){return a!=null&&b!=null&&Arrays.deepEquals(a,b);}
     /** Durante una animación las posiciones no valen; solo se adoptan si se repiten. */
     private void home(int[] a,int[] b,int[] chat,boolean known,boolean valid){
         long now=SystemClock.uptimeMillis();int[][] read={a,b,chat};
         news=!chats&&b!=null;
+        if(floor!=null)floor.setVisibility(chat==null?View.VISIBLE:View.INVISIBLE);
         if(cap!=null)cap.setVisibility(Arrays.equals(chat,last[2])?View.VISIBLE:View.INVISIBLE);
         if(!chats||same(read,last)){leaving=0;seen=null;}
         else if(valid&&known){
             leaving=0;
             if(!same(read,seen)){seen=read;since=now;}
-            else if(now-since>=200){remember(a,b,chat);prepare();seen=null;}
+            else if(now-since>=700){remember(a,b,chat);prepare();seen=null;}
             handler.postDelayed(refresh,60);
         }else{
             // Sin los botones conocidos durante un rato: WhatsApp los ha quitado o ha cambiado, y no hay nada que tapar.
@@ -196,21 +206,19 @@ public final class MuseService extends AccessibilityService implements SharedPre
         return icons.isEmpty()||!icons.get(0).isVisibleToUser()?null:icons.get(0).getParent();
     }
     private void leave(){
-        clear();seen=null;
-        if(mask!=null){drop(mask);mask=null;}
+        clear();seen=null;leaving=0;unmask();
     }
-    /** Los originales tardan en ocultarse al cambiar de pestaña: la capa espera a que terminen. */
+    /** Otra pantalla de WhatsApp, por ejemplo un chat: la capa se retira ya para no taparla. */
     private void hidden(){
         long now=SystemClock.uptimeMillis();
         if(curtain!=null&&now<raise-400){handler.postDelayed(refresh,30);return;}
-        if(leaving==0)leaving=now;
-        if(now-leaving>=150&&now>=hold)clear();else handler.postDelayed(refresh,50);
+        if(now>=hold){clear();leaving=0;}else handler.postDelayed(refresh,20);
     }
     private void refresh(){
         if(windows==null||settings==null||getSystemService(android.app.KeyguardManager.class).isKeyguardLocked()||!settings.getBoolean("enabled",true)){leave();return;}
         List<AccessibilityWindowInfo> all=getWindows();
         for(AccessibilityWindowInfo w:all){
-            if(w.getType()==AccessibilityWindowInfo.TYPE_INPUT_METHOD){leave();return;}
+            if(w.getType()==AccessibilityWindowInfo.TYPE_INPUT_METHOD){clear();return;}
         }
         AccessibilityNodeInfo root=getRootInActiveWindow();
         if(root==null){left();return;}
@@ -225,7 +233,9 @@ public final class MuseService extends AccessibilityService implements SharedPre
             int[] a=rect(root,"fab_third",true),b=rect(root,"extended_mini_fab",true),chat=rect(root,"fab",true);
             AccessibilityNodeInfo tab=tab(root);
             Rect screen=windows.getCurrentWindowMetrics().getBounds();
-            boolean valid=Placement.valid(a,b,chat,screen.width(),screen.height(),getResources().getDisplayMetrics().density);
+            // Si la ventana está desplazada, sus botones también: esas posiciones no se guardan.
+            Rect whole=new Rect();root.refresh();root.getBoundsInScreen(whole);
+            boolean valid=whole.left==0&&whole.width()==screen.width()&&Placement.valid(a,b,chat,screen.width(),screen.height(),getResources().getDisplayMetrics().density);
             boolean known=rect(root,"search_bar_inner_layout",true)!=null;
             if(tab!=null&&last!=null){prepare();chats=a!=null||tab.isSelected();home(a,b,chat,known,valid);return;}
             // The search control plus three independent FABs identify the known home layout.
