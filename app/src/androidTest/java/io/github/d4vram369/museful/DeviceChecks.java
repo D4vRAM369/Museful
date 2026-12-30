@@ -19,6 +19,20 @@ public final class DeviceChecks extends Instrumentation {
             try{Reminders.add(unavailable,"Prueba de fallo",System.currentTimeMillis()+3600000);}
             catch(NullPointerException expected){schedulerFailed=true;}
             if(!schedulerFailed||!before.equals(Reminders.read(c).toString()))throw new AssertionError("Unscheduled entry persisted");
+            // Preferencias aparte: la prueba no toca la configuración del usuario.
+            Context isolated=new android.content.ContextWrapper(c){
+                @Override public android.content.SharedPreferences getSharedPreferences(String n,int mode){return super.getSharedPreferences("instrumentation",mode);}
+            };
+            Actions.prefs(isolated).edit().clear().commit();
+            Actions.set(isolated,0,"app");Actions.set(isolated,1,"hide");
+            Actions.prefs(isolated).edit().putString("app.0.0","demo").commit();
+            Actions.swap(isolated);
+            if(!"hide".equals(Actions.get(isolated,0))||!"app".equals(Actions.get(isolated,1))
+                ||!"demo".equals(Actions.prefs(isolated).getString("app.0.1","")))throw new AssertionError("Swap");
+            if(Actions.opens("hide")||Actions.opens("original")||!Actions.opens("app"))throw new AssertionError("Opens");
+            Actions.reset(isolated);
+            if(!"notes".equals(Actions.get(isolated,0))||!"remind".equals(Actions.get(isolated,1)))throw new AssertionError("Reset");
+            c.deleteSharedPreferences("instrumentation");
             String name="instrumentation-"+System.nanoTime();
             SealedFile file=new SealedFile(c,name,false);
             if(!file.read().isEmpty())throw new AssertionError("New file");

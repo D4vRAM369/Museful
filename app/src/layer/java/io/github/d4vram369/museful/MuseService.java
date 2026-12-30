@@ -2,6 +2,7 @@ package io.github.d4vram369.museful;
 
 import android.accessibilityservice.AccessibilityService;
 import android.content.*;
+import android.content.res.Configuration;
 import android.graphics.*;
 import android.graphics.drawable.GradientDrawable;
 import android.os.*;
@@ -74,24 +75,40 @@ public final class MuseService extends AccessibilityService implements SharedPre
     }
     private void place(int slot,int[] r){
         String id=Actions.get(this,slot);
-        Button button=buttons[slot];
-        if(button!=null && id.equals(actions[slot]) && Arrays.equals(placed[slot],r))return;
-        placed[slot]=r.clone();actions[slot]=id;
-        if(button==null){
-            button=new Button(this);button.setAllCaps(false);button.setIncludeFontPadding(false);button.setPadding(0,0,0,0);
-            button.setMinWidth(0);button.setMinHeight(0);button.setMinimumWidth(0);button.setMinimumHeight(0);
-            final int index=slot;
-            button.setOnClickListener(v->{clear();Actions.launch(this,index);});
-            GradientDrawable bg=new GradientDrawable();bg.setColor(slot==0?0xff174b3e:0xffc5f580);bg.setCornerRadius(Ui.dp(this,13));
-            button.setBackground(bg);button.setTextSize(22);button.setTextColor(slot==0?0xffdfff9c:0xff17372c);
-            button.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_YES);
-            button.setText(Actions.symbol(id));button.setContentDescription("Museful · "+Actions.label(id));
-            buttons[slot]=button;
-            try{windows.addView(button,params(r));}catch(RuntimeException e){buttons[slot]=null;}
-        }else{
-            button.setText(Actions.symbol(id));button.setContentDescription("Museful · "+Actions.label(id));
-            try{windows.updateViewLayout(button,params(r));}catch(RuntimeException e){clear();}
+        if("original".equals(id)){clear(slot);return;}
+        if(buttons[slot]!=null && id.equals(actions[slot])){
+            if(Arrays.equals(placed[slot],r))return;
+            placed[slot]=r.clone();
+            try{windows.updateViewLayout(buttons[slot],params(r));}catch(RuntimeException e){clear();}
+            return;
         }
+        clear(slot);
+        Button button="hide".equals(id)?patch():shortcut(slot,id);
+        buttons[slot]=button;placed[slot]=r.clone();actions[slot]=id;
+        try{windows.addView(button,params(r));}catch(RuntimeException e){buttons[slot]=null;}
+    }
+    private Button shortcut(int slot,String id){
+        Button button=new Button(this);button.setAllCaps(false);button.setIncludeFontPadding(false);button.setPadding(0,0,0,0);
+        button.setMinWidth(0);button.setMinHeight(0);button.setMinimumWidth(0);button.setMinimumHeight(0);
+        button.setOnClickListener(v->{clear();Actions.launch(this,slot);});
+        GradientDrawable bg=new GradientDrawable();bg.setColor(slot==0?0xff174b3e:0xffc5f580);bg.setCornerRadius(Ui.dp(this,13));
+        button.setBackground(bg);button.setTextSize(22);button.setTextColor(slot==0?0xffdfff9c:0xff17372c);
+        button.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        button.setText(Actions.symbol(id));button.setContentDescription("Museful · "+Actions.label(id));
+        return button;
+    }
+    /** Tapa lisa: disimula el botón y absorbe los toques para no abrir la IA sin querer. */
+    private Button patch(){
+        Button button=new Button(this);button.setStateListAnimator(null);button.setClickable(true);
+        // ponytail: colores fijos de la lista de chats; leer el píxel real exigiría permiso de captura.
+        int theme=Actions.theme(this);
+        boolean dark=theme==2||theme==0&&(getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES;
+        button.setBackgroundColor(dark?0xff0a1014:0xffffffff);
+        button.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return button;
+    }
+    @Override public void onConfigurationChanged(Configuration c){
+        super.onConfigurationChanged(c);clear();handler.removeCallbacks(refresh);handler.postDelayed(refresh,100);
     }
     // Accessibility bounds are physical screen coordinates, including in RTL layouts.
     @android.annotation.SuppressLint("RtlHardcoded")
@@ -104,10 +121,12 @@ public final class MuseService extends AccessibilityService implements SharedPre
         lp.setTitle("Museful");return lp;
     }
     private void clear(){
-        for(int i=0;i<2;i++)if(buttons[i]!=null){
-            try{windows.removeViewImmediate(buttons[i]);}catch(RuntimeException ignored){}
-            buttons[i]=null;placed[i]=null;actions[i]=null;
-        }
+        for(int i=0;i<2;i++)clear(i);
+    }
+    private void clear(int slot){
+        if(buttons[slot]==null)return;
+        try{windows.removeViewImmediate(buttons[slot]);}catch(RuntimeException ignored){}
+        buttons[slot]=null;placed[slot]=null;actions[slot]=null;
     }
     @Override public boolean onUnbind(Intent i){handler.removeCallbacksAndMessages(null);clear();return super.onUnbind(i);}
     @Override public void onDestroy(){

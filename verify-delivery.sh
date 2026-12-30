@@ -24,17 +24,17 @@ bash "$project_dir/test-host.sh"
     :app:lintBasic \
     --console=plain
 
-for apk in "$output_dir/Museful-0.1.0-alpha.apk" "$output_dir/Museful-0.1.0-alpha-basic.apk" "$output_dir/Museful-device-checks.apk"; do
+for apk in "$output_dir/Museful-0.2.0-alpha.apk" "$output_dir/Museful-0.2.0-alpha-basic.apk" "$output_dir/Museful-device-checks.apk"; do
     apksigner verify --verbose "$apk" >/dev/null
     zipalign -c -P 16 4 "$apk"
 done
 
 # La variante basic no puede contener rastro del servicio de accesibilidad.
-basic="$output_dir/Museful-0.1.0-alpha-basic.apk"
+basic="$output_dir/Museful-0.2.0-alpha-basic.apk"
 basic_manifest=$(aapt dump xmltree "$basic" AndroidManifest.xml)
 [[ $basic_manifest == *HomeActivity* && $basic_manifest != *[Aa]ccessibility* && $basic_manifest != *ACCESSIBILITY* ]]
 basic_classes=$(dexdump "$basic")
 [[ $basic_classes == *museful/HomeActivity* && $basic_classes != *museful/MuseService* && $basic_classes != *android/accessibilityservice* ]]
 
-aapt dump badging "$output_dir/Museful-0.1.0-alpha.apk" | head -n 1
+aapt dump badging "$output_dir/Museful-0.2.0-alpha.apk" | head -n 1
 printf '%s\n' 'PASS: checksums, host tests, Gradle, lint, APK signatures and alignment'

@@ -8,6 +8,6 @@
  <item name="android:windowBackground">#111D1A</item>
  <item name="android:windowLightNavigationBar">false</item>
 </style>
-<string name="show_buttons">Mostrar los dos accesos</string>
+<string name="show_buttons">Tapar los botones de WhatsApp</string>
 <string name="review_note">Revisar nota privada</string>
 </resources>
