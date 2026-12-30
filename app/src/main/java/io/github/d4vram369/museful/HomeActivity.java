@@ -26,11 +26,21 @@ public final class HomeActivity extends Activity {
             Ui.button(box,(i==0?"Superior · ":"Inferior · ")+Actions.label(id),()->choose(slot));
             Ui.button(box,"Probar "+Actions.label(id),()->Actions.launch(this,slot));
         }
+        if(hasLayer())layerSection(box);
+        Ui.text(box,"Sin conexión a Internet ni copias de seguridad. Las notas se pierden al desinstalar o perder las claves del dispositivo. Esta alpha necesita pruebas físicas antes de guardar información importante.",13,Ui.MUTED);
+    }
+    // Por nombre y no por clase: la variante basic no compila MuseService.
+    private ComponentName layer(){return new ComponentName(this,"io.github.d4vram369.museful.MuseService");}
+    private boolean hasLayer(){
+        try{getPackageManager().getServiceInfo(layer(),0);return true;}
+        catch(PackageManager.NameNotFoundException e){return false;}
+    }
+    private void layerSection(LinearLayout box){
         Ui.section(box,"Capa de accesibilidad");
         Switch enabled=new Switch(this);enabled.setText(R.string.show_buttons);enabled.setTextColor(Ui.TEXT);
         enabled.setPadding(0,Ui.dp(this,10),0,Ui.dp(this,10));enabled.setChecked(Actions.prefs(this).getBoolean("enabled",true));
         enabled.setOnCheckedChangeListener((b,v)->Actions.prefs(this).edit().putBoolean("enabled",v).apply());box.addView(enabled);
-        ComponentName component=new ComponentName(this,MuseService.class);
+        ComponentName component=layer();
         String services=Settings.Secure.getString(getContentResolver(),Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
         boolean active=false;
         if(services!=null)for(String service:services.split(":"))
@@ -40,7 +50,6 @@ public final class HomeActivity extends Activity {
         Ui.text(box,"El servicio coloca dos ventanas en el inicio de WhatsApp. Puede consultar la ventana activa, aunque Museful solo busca sus botones. No guarda conversaciones. Desaparece al salir de esa pantalla.",14,Ui.MUTED);
         Ui.text(box,"No reordena los chats ni desactiva la IA. La lista puede pasar por debajo de los nuevos botones. Las notas y los recordatorios también funcionan sin accesibilidad.",14,Ui.MUTED);
         Ui.button(box,"Pausar la capa",()->{Actions.prefs(this).edit().putBoolean("enabled",false).apply();show();});
-        Ui.text(box,"Sin conexión a Internet ni copias de seguridad. Las notas se pierden al desinstalar o perder las claves del dispositivo. Esta alpha necesita pruebas físicas antes de guardar información importante.",13,Ui.MUTED);
     }
     private void choose(int slot){
         new AlertDialog.Builder(this).setTitle(slot==0?"Botón superior":"Botón inferior").setItems(Actions.LABELS,(d,index)->{

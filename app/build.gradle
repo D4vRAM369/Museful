@@ -11,5 +11,14 @@ android {
   testInstrumentationRunner 'io.github.d4vram369.museful.DeviceChecks'
  }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+ buildTypes {
+  // Sin accesibilidad. Mismo package y firma: la completa se instala encima sin perder datos.
+  basic { initWith release; versionNameSuffix '-basic' }
+ }
+ sourceSets {
+  // La capa vive aparte para que basic no la compile.
+  debug { manifest.srcFile 'src/layer/AndroidManifest.xml'; java.srcDir 'src/layer/java'; res.srcDir 'src/layer/res' }
+  release { manifest.srcFile 'src/layer/AndroidManifest.xml'; java.srcDir 'src/layer/java'; res.srcDir 'src/layer/res' }
+ }
  lint { abortOnError true }
 }

@@ -8,8 +8,6 @@
  <item name="android:windowBackground">#111D1A</item>
  <item name="android:windowLightNavigationBar">false</item>
 </style>
-<string name="access_desc">Museful localiza dos botones en el inicio de WhatsApp y coloca accesos propios encima. Puede acceder al árbol de accesibilidad de la ventana activa. No registra conversaciones. Abre Secure Notes y RemindMe desde la aplicación si prefieres no activar el servicio.</string>
-<string name="access_summary">Accesos personales sobre dos controles de WhatsApp</string>
 <string name="show_buttons">Mostrar los dos accesos</string>
 <string name="review_note">Revisar nota privada</string>
 </resources>
