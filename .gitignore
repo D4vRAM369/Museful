@@ -3,3 +3,6 @@
 local.properties
 *.jks
 docs/
+outputs/
+work/
+.superpowers/

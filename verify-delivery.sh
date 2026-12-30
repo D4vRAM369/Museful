@@ -2,7 +2,7 @@
 set -euo pipefail
 
 project_dir=$(cd -- "$(dirname -- "$0")" && pwd)
-output_dir="$project_dir/../outputs/museful-alpha"
+output_dir="$project_dir/outputs/museful-alpha"
 sdk_dir="${ANDROID_HOME:-$HOME/Android/Sdk}"
 tools_dir="$sdk_dir/build-tools/36.0.0"
 
