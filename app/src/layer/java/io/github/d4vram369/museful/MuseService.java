@@ -36,9 +36,10 @@ public final class MuseService extends AccessibilityService implements SharedPre
     }
     @Override public void onAccessibilityEvent(AccessibilityEvent event){
         // No event text or source content is retained.
-        if(event.getEventType()==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
-                && event.getPackageName()!=null && !"com.whatsapp".contentEquals(event.getPackageName()))clear();
-        handler.removeCallbacks(refresh);handler.postDelayed(refresh,100);
+        // No borrar según el paquete del evento: nuestras propias ventanas también lo emiten y
+        // provocaban un bucle de parpadeo. refresh() comprueba qué aplicación está activa.
+        boolean changed=event.getEventType()==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
+        handler.removeCallbacks(refresh);handler.postDelayed(refresh,changed?0:100);
     }
     @Override public void onInterrupt(){clear();}
     @Override public void onSharedPreferenceChanged(SharedPreferences p,String key){clear();handler.removeCallbacks(refresh);handler.post(refresh);}

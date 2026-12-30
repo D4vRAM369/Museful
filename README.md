@@ -1,4 +1,4 @@
-# Museful · Alpha 0.2.0
+# Museful · Alpha 0.2.1
 
 Museful es una aplicación independiente de Android que pone dos accesos personales sobre los botones del asistente y Muse en el inicio de WhatsApp. Usa la accesibilidad de Android y no modifica los APK de WhatsApp.
 
@@ -12,7 +12,7 @@ Instala únicamente Museful, sin desinstalar ni reemplazar WhatsApp.
 
 ```bash
 adb devices -l
-adb -d install -r Museful-0.2.0-alpha.apk
+adb -d install -r Museful-0.2.1-alpha.apk
 adb -d shell am start -n io.github.d4vram369.museful/.HomeActivity
 ```
 
