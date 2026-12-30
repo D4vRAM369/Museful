@@ -1,0 +1,119 @@
+package io.github.d4vram369.museful;
+
+import android.accessibilityservice.AccessibilityService;
+import android.content.*;
+import android.graphics.*;
+import android.graphics.drawable.GradientDrawable;
+import android.os.*;
+import android.view.*;
+import android.view.accessibility.*;
+import android.widget.Button;
+import java.util.*;
+
+public final class MuseService extends AccessibilityService implements SharedPreferences.OnSharedPreferenceChangeListener {
+    private final Handler handler=new Handler(Looper.getMainLooper());
+    private final Button[] buttons=new Button[2];
+    private final int[][] placed=new int[2][];
+    private final String[] actions=new String[2];
+    private WindowManager windows;
+    private SharedPreferences settings;
+    private final BroadcastReceiver screenOff=new BroadcastReceiver(){
+        @Override public void onReceive(Context c,Intent i){handler.removeCallbacks(refresh);clear();}
+    };
+    private boolean screenReceiver;
+    private final Runnable refresh=this::refresh;
+    @Override protected void onServiceConnected(){
+        windows=getSystemService(WindowManager.class);settings=Actions.prefs(this);
+        settings.registerOnSharedPreferenceChangeListener(this);
+        if(!screenReceiver){
+            IntentFilter filter=new IntentFilter(Intent.ACTION_SCREEN_OFF);
+            if(Build.VERSION.SDK_INT>=33)registerReceiver(screenOff,filter,Context.RECEIVER_NOT_EXPORTED);
+            else registerReceiver(screenOff,filter);
+            screenReceiver=true;
+        }
+        refresh();
+    }
+    @Override public void onAccessibilityEvent(AccessibilityEvent event){
+        // No event text or source content is retained.
+        if(event.getEventType()==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+                && event.getPackageName()!=null && !"com.whatsapp".contentEquals(event.getPackageName()))clear();
+        handler.removeCallbacks(refresh);handler.postDelayed(refresh,100);
+    }
+    @Override public void onInterrupt(){clear();}
+    @Override public void onSharedPreferenceChanged(SharedPreferences p,String key){clear();handler.removeCallbacks(refresh);handler.post(refresh);}
+    private static int[] rect(AccessibilityNodeInfo root,String id,boolean clickable){
+        List<AccessibilityNodeInfo> nodes=root.findAccessibilityNodeInfosByViewId("com.whatsapp:id/"+id);
+        int[] found=null;
+        for(AccessibilityNodeInfo n:nodes){
+            if(n.isVisibleToUser()&&(!clickable||n.isClickable())){
+                if(found!=null){for(AccessibilityNodeInfo v:nodes)v.recycle();return null;}
+                Rect r=new Rect();n.getBoundsInScreen(r);found=new int[]{r.left,r.top,r.right,r.bottom};
+            }
+        }
+        for(AccessibilityNodeInfo n:nodes)n.recycle();return found;
+    }
+    private void refresh(){
+        if(windows==null||settings==null||getSystemService(android.app.KeyguardManager.class).isKeyguardLocked()||!settings.getBoolean("enabled",true)){clear();return;}
+        List<AccessibilityWindowInfo> all=getWindows();
+        for(AccessibilityWindowInfo w:all){
+            if(w.getType()==AccessibilityWindowInfo.TYPE_INPUT_METHOD){clear();return;}
+        }
+        AccessibilityNodeInfo root=getRootInActiveWindow();
+        if(root==null){clear();return;}
+        try{
+            if(!"com.whatsapp".contentEquals(root.getPackageName()==null?"":root.getPackageName())){clear();return;}
+            int[] a=rect(root,"fab_third",true),b=rect(root,"extended_mini_fab",true),chat=rect(root,"fab",true);
+            // The search control plus three independent FABs identify the known home layout.
+            if(rect(root,"search_bar_inner_layout",true)==null){clear();return;}
+            Rect screen=windows.getCurrentWindowMetrics().getBounds();
+            float density=getResources().getDisplayMetrics().density;
+            if(!Placement.valid(a,b,chat,screen.width(),screen.height(),density)){clear();return;}
+            place(0,a);place(1,b);
+        }catch(RuntimeException e){clear();}
+        finally{root.recycle();}
+    }
+    private void place(int slot,int[] r){
+        String id=Actions.get(this,slot);
+        Button button=buttons[slot];
+        if(button!=null && id.equals(actions[slot]) && Arrays.equals(placed[slot],r))return;
+        placed[slot]=r.clone();actions[slot]=id;
+        if(button==null){
+            button=new Button(this);button.setAllCaps(false);button.setIncludeFontPadding(false);button.setPadding(0,0,0,0);
+            button.setMinWidth(0);button.setMinHeight(0);button.setMinimumWidth(0);button.setMinimumHeight(0);
+            final int index=slot;
+            button.setOnClickListener(v->{clear();Actions.launch(this,index);});
+            GradientDrawable bg=new GradientDrawable();bg.setColor(slot==0?0xff174b3e:0xffc5f580);bg.setCornerRadius(Ui.dp(this,13));
+            button.setBackground(bg);button.setTextSize(22);button.setTextColor(slot==0?0xffdfff9c:0xff17372c);
+            button.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+            button.setText(Actions.symbol(id));button.setContentDescription("Museful · "+Actions.label(id));
+            buttons[slot]=button;
+            try{windows.addView(button,params(r));}catch(RuntimeException e){buttons[slot]=null;}
+        }else{
+            button.setText(Actions.symbol(id));button.setContentDescription("Museful · "+Actions.label(id));
+            try{windows.updateViewLayout(button,params(r));}catch(RuntimeException e){clear();}
+        }
+    }
+    // Accessibility bounds are physical screen coordinates, including in RTL layouts.
+    @android.annotation.SuppressLint("RtlHardcoded")
+    private WindowManager.LayoutParams params(int[] r){
+        WindowManager.LayoutParams lp=new WindowManager.LayoutParams(r[2]-r[0],r[3]-r[1],
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT);
+        lp.gravity=Gravity.TOP|Gravity.LEFT;lp.x=r[0];lp.y=r[1];lp.setFitInsetsTypes(0);
+        lp.setTitle("Museful");return lp;
+    }
+    private void clear(){
+        for(int i=0;i<2;i++)if(buttons[i]!=null){
+            try{windows.removeViewImmediate(buttons[i]);}catch(RuntimeException ignored){}
+            buttons[i]=null;placed[i]=null;actions[i]=null;
+        }
+    }
+    @Override public boolean onUnbind(Intent i){handler.removeCallbacksAndMessages(null);clear();return super.onUnbind(i);}
+    @Override public void onDestroy(){
+        handler.removeCallbacksAndMessages(null);clear();
+        if(settings!=null)settings.unregisterOnSharedPreferenceChangeListener(this);
+        if(screenReceiver){unregisterReceiver(screenOff);screenReceiver=false;}
+        super.onDestroy();
+    }
+}

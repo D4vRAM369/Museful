@@ -1,0 +1,75 @@
+package io.github.d4vram369.museful;
+
+import android.app.*;
+import android.content.*;
+import android.os.Build;
+import org.json.*;
+import java.util.UUID;
+
+final class Reminders {
+    static final String CHANNEL="private-reminders";
+    static synchronized JSONArray read(Context c) throws Exception {
+        String raw=new SealedFile(c,"reminders",false).read();
+        return raw.isEmpty()?new JSONArray():new JSONArray(raw);
+    }
+    static synchronized void add(Context c,String title,long when) throws Exception {
+        if(title.trim().isEmpty() || when<=System.currentTimeMillis())throw new IllegalArgumentException();
+        JSONArray list=read(c);
+        String id=UUID.randomUUID().toString();
+        list.put(new JSONObject().put("id",id).put("title",title.trim()).put("when",when));
+        schedule(c,id,when);
+        try { new SealedFile(c,"reminders",false).write(list.toString()); }
+        catch(Exception e) {
+            c.getSystemService(AlarmManager.class).cancel(pending(c,id));
+            throw e;
+        }
+    }
+    static synchronized void remove(Context c,String id) throws Exception {
+        JSONArray list=read(c),copy=new JSONArray();
+        for(int i=0;i<list.length();i++)if(!id.equals(list.getJSONObject(i).getString("id")))copy.put(list.get(i));
+        new SealedFile(c,"reminders",false).write(copy.toString());
+        c.getSystemService(AlarmManager.class).cancel(pending(c,id));
+        c.getSystemService(NotificationManager.class).cancel(id,1);
+    }
+    static PendingIntent pending(Context c,String id) {
+        Intent i=new Intent(c,ReminderReceiver.class).setAction("museful.reminder."+id).putExtra("id",id);
+        return PendingIntent.getBroadcast(c,0,i,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+    private static void schedule(Context c,String id,long when) {
+        c.getSystemService(AlarmManager.class).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,Math.max(when,System.currentTimeMillis()+1000),pending(c,id));
+    }
+    static synchronized void reschedule(Context c) throws Exception {
+        JSONArray list=read(c);
+        for(int i=0;i<list.length();i++) {
+            JSONObject item=list.getJSONObject(i);schedule(c,item.getString("id"),item.getLong("when"));
+        }
+    }
+    static void channel(Context c) {
+        NotificationChannel channel=new NotificationChannel(CHANNEL,"Recordatorios privados",NotificationManager.IMPORTANCE_DEFAULT);
+        channel.setDescription("Avisos sin el texto de tus recordatorios");
+        channel.setLockscreenVisibility(Notification.VISIBILITY_SECRET);
+        c.getSystemService(NotificationManager.class).createNotificationChannel(channel);
+    }
+    static synchronized void fire(Context c,String id) throws Exception {
+        JSONArray list=read(c);
+        boolean found=false;
+        for(int i=0;i<list.length();i++)if(id.equals(list.getJSONObject(i).getString("id"))) {
+            long when=list.getJSONObject(i).getLong("when");
+            if(when>System.currentTimeMillis()+1000){schedule(c,id,when);return;}
+            found=true;
+        }
+        if(!found)return;
+        channel(c);
+        NotificationManager manager=c.getSystemService(NotificationManager.class);
+        if(!manager.areNotificationsEnabled())return;
+        if(Build.VERSION.SDK_INT>=33 && c.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                !=android.content.pm.PackageManager.PERMISSION_GRANTED)return;
+        Intent intent=new Intent(c,RemindersActivity.class);
+        PendingIntent open=PendingIntent.getActivity(c,0,intent,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification n=new Notification.Builder(c,CHANNEL).setSmallIcon(io.github.d4vram369.museful.R.drawable.ic_museful)
+            .setContentTitle("Museful").setContentText("Tienes un recordatorio pendiente.")
+            .setVisibility(Notification.VISIBILITY_SECRET).setContentIntent(open).setAutoCancel(true).build();
+        manager.notify(id,1,n);
+        // Keep the entry until the user completes it, even if they dismiss the notification.
+    }
+}
