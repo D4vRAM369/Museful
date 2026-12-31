@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="#por-qué-existe">Por qué existe</a> ·
-  <a href="#qué-versión-descargar">Descargar</a> ·
+  <a href="https://github.com/D4vRAM369/Museful/releases/latest">Descargar</a> ·
   <a href="#instalación">Instalar</a> ·
   <a href="#privacidad-y-permisos">Privacidad</a> ·
   <a href="#límites-conocidos">Límites</a> ·
@@ -60,15 +60,6 @@ Son capturas de la app. El WhatsApp del banner es una recreación, para no ense�
 
 Hay tres perfiles (Personal, WhatsApp y A tu gusto), cada uno con su pareja de botones. Las herramientas también se abren desde la propia app.
 
-## Qué versión descargar
-
-| Versión | Para quién | Accesibilidad |
-| --- | --- | --- |
-| **Completa** (`Museful-….apk`) | Quieres los dos botones sobre WhatsApp | La necesita |
-| **Basic** (`Museful-…-basic.apk`) | Solo quieres las herramientas | No incluye ese servicio |
-
-La completa se instala encima de la basic y conserva tus datos. No pueden estar las dos a la vez.
-
 ## Instalación
 
 Necesitas Android 11 o posterior.
@@ -76,11 +67,11 @@ Necesitas Android 11 o posterior.
 1. Descarga el APK desde [Releases](https://github.com/D4vRAM369/Museful/releases/latest).
 2. Ábrelo en el móvil. Android te pedirá permiso para instalar desde el navegador o el gestor de archivos.
 3. Abre Museful y sigue la introducción.
-4. En la versión completa, activa el servicio de Museful en los ajustes de Accesibilidad.
+4. Activa el servicio de Museful en los ajustes de Accesibilidad.
 
 Si Android no te deja activar el servicio, abre **Ajustes → Aplicaciones → Museful**, toca el menú de tres puntos y elige **Permitir ajustes restringidos**. Android pone ese límite a las apps instaladas fuera de una tienda.
 
-**Play Protect puede bloquear la versión completa** porque declara un servicio de accesibilidad. No hace falta que desactives Play Protect: puedes usar la basic o instalar la completa desde un ordenador, con la depuración USB activada:
+**Play Protect puede bloquear Museful** porque declara un servicio de accesibilidad. No hace falta que desactives Play Protect: puedes instalarla desde un ordenador, con la depuración USB activada:
 
 ```bash
 adb install -r Museful-<versión>.apk
@@ -108,7 +99,7 @@ El permiso de Accesibilidad es amplio: permite consultar la ventana activa, tamb
 
 | Permiso | Para qué |
 | --- | --- |
-| Accesibilidad (solo la completa) | Localizar los dos botones y ponerse encima |
+| Accesibilidad | Localizar los dos botones y ponerse encima |
 | Notificaciones | Mostrar los recordatorios |
 | Alarmas exactas | Avisarte a la hora elegida |
 | Iniciar con el móvil | Volver a programar los avisos tras reiniciar |
@@ -166,7 +157,7 @@ python3 tests/colors_check.py
 | Carpeta | Contenido |
 | --- | --- |
 | `app/src/main` | La app y sus herramientas |
-| `app/src/layer` | El servicio que coloca los botones; la basic no lo compila |
+| `app/src/layer` | El servicio que coloca los botones |
 | `tests` | Pruebas que se ejecutan en el ordenador |
 
 ## Contribuir

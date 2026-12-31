@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="#why-it-exists">Why it exists</a> ·
-  <a href="#which-version-to-download">Download</a> ·
+  <a href="https://github.com/D4vRAM369/Museful/releases/latest">Download</a> ·
   <a href="#installation">Install</a> ·
   <a href="#privacy-and-permissions">Privacy</a> ·
   <a href="#known-limits">Limits</a> ·
@@ -62,15 +62,6 @@ These are screenshots of the app. The WhatsApp screen in the banner is a recreat
 
 There are three profiles (Personal, WhatsApp and A tu gusto, "your way"), each with its own pair of buttons. You can also open the tools from the app itself.
 
-## Which version to download
-
-| Version | Who it is for | Accessibility |
-| --- | --- | --- |
-| **Full** (`Museful-….apk`) | You want the two buttons over WhatsApp | Required |
-| **Basic** (`Museful-…-basic.apk`) | You only want the tools | Does not include that service |
-
-The full version installs over the basic one and keeps your data. You cannot have both at once.
-
 ## Installation
 
 You need Android 11 or later.
@@ -78,11 +69,11 @@ You need Android 11 or later.
 1. Download the APK from [Releases](https://github.com/D4vRAM369/Museful/releases/latest).
 2. Open it on your phone. Android will ask for permission to install from your browser or file manager.
 3. Open Museful and follow the introduction.
-4. In the full version, turn on the Museful service in the Accessibility settings.
+4. Turn on the Museful service in the Accessibility settings.
 
 If Android does not let you turn on the service, open **Settings → Apps → Museful**, tap the three-dot menu and choose **Allow restricted settings**. Android sets this limit on apps installed from outside a store.
 
-**Play Protect may block the full version** because it declares an accessibility service. You do not need to turn Play Protect off: you can use the basic version, or install the full one from a computer with USB debugging enabled:
+**Play Protect may block Museful** because it declares an accessibility service. You do not need to turn Play Protect off: you can install it from a computer with USB debugging enabled:
 
 ```bash
 adb install -r Museful-<version>.apk
@@ -110,7 +101,7 @@ The Accessibility permission is broad: it allows reading the active window, incl
 
 | Permission | What for |
 | --- | --- |
-| Accessibility (full version only) | Finding the two buttons and drawing over them |
+| Accessibility | Finding the two buttons and drawing over them |
 | Notifications | Showing reminders |
 | Exact alarms | Alerting you at the chosen time |
 | Run at startup | Scheduling reminders again after a restart |
@@ -168,7 +159,7 @@ python3 tests/colors_check.py
 | Folder | Contents |
 | --- | --- |
 | `app/src/main` | The app and its tools |
-| `app/src/layer` | The service that places the buttons; the basic version does not compile it |
+| `app/src/layer` | The service that places the buttons |
 | `tests` | Tests that run on the computer |
 
 ## Contributing
