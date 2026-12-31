@@ -12,6 +12,7 @@
 </p>
 
 <p align="center">
+  <a href="#por-qué-existe">Por qué existe</a> ·
   <a href="#qué-versión-descargar">Descargar</a> ·
   <a href="#instalación">Instalar</a> ·
   <a href="#privacidad-y-permisos">Privacidad</a> ·
@@ -22,11 +23,19 @@
 
 **Dos botones tuyos encima de los de Meta AI y Muse en WhatsApp.**
 
-Meta AI y Muse ocupan la esquina de tus chats. WhatsApp no te deja quitarlos y, sin root, Android tampoco. Si se quedan, que sirvan: Museful coloca encima una nota, un recordatorio o la app que elijas.
-
-No modifica WhatsApp, no necesita root y no tiene acceso a Internet. El nombre viene de *Muse* + *useful*, «útil» en inglés.
+Museful los tapa con lo que tú elijas: una nota, un recordatorio u otra app. No modifica WhatsApp, no necesita root y no tiene acceso a Internet.
 
 > Museful es un proyecto independiente. No tiene relación con WhatsApp ni con Meta, y no desactiva su IA: solo tapa sus dos botones.
+
+## Por qué existe
+
+Estaba harto de los iconos de Meta AI y Muse, y mi primera idea fue la más simple: eliminarlos y ya.
+
+Con root se puede. Ya hay varios proyectos que lo hacen, como [**FuckMetaX**](https://github.com/fzer0x/FuckMetaX), de [@fzer0x](https://github.com/fzer0x), que funciona genial. Pero mi móvil principal no tiene root y, con el bootloader bloqueado, las posibilidades son mucho más limitadas.
+
+Así que le di la vuelta: si no podía quitarlos, al menos podía dejar de verlos y convertirlos en algo útil. Así nació Museful: *Muse* + *useful*, «útil» en inglés.
+
+> **¿Tienes root?** Usa FuckMetaX: es un módulo de Xposed que desactiva Meta AI dentro de WhatsApp. Museful es para quien no puede llegar hasta ahí.
 
 ## Cómo se ve
 
@@ -171,6 +180,8 @@ Museful es software libre bajo la [GNU GPL v3.0](LICENSE). Puedes usarlo, estudi
 
 ## In English
 
-Museful is an Android app that places two buttons of your own over the Meta AI and Muse buttons in WhatsApp: encrypted notes, private reminders, a chat with an unsaved number, quick replies or any app you choose. It does not modify WhatsApp, needs no root and has no Internet permission. The full version uses an accessibility service only to find those two buttons and draw over them. The interface is in Spanish only.
+Museful is an Android app that places two buttons of your own over the Meta AI and Muse buttons in WhatsApp: encrypted notes, private reminders, a chat with an unsaved number, quick replies or any app you choose. I was fed up with those two icons and wanted them gone. With root you can do that: [FuckMetaX](https://github.com/fzer0x/FuckMetaX) by [@fzer0x](https://github.com/fzer0x) works great. My main phone is not rooted, so I turned them into something useful instead.
+
+Museful does not modify WhatsApp, needs no root and has no Internet permission. The full version uses an accessibility service only to find those two buttons and draw over them. The interface is in Spanish only.
 
 Museful is an independent project, not affiliated with WhatsApp or Meta. It covers the buttons; it does not turn off their AI.
