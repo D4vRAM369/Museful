@@ -8,21 +8,21 @@ import java.util.*;
 /** Editor de los dos botones. Lo comparten la introducción y la pantalla principal. */
 final class Slots {
     static void show(Activity a,LinearLayout box,Runnable refresh){
-        String[] profiles={"Personal","WhatsApp","A tu gusto"};
-        Ui.card(box,null,"Perfil",profiles[Actions.profile(a)],null,true,()->new AlertDialog.Builder(a).setTitle("Elegir perfil")
+        String[] profiles={"Personal","WhatsApp",a.getString(R.string.profile_own)};
+        Ui.card(box,null,a.getString(R.string.profile),profiles[Actions.profile(a)],null,true,()->new AlertDialog.Builder(a).setTitle(R.string.profile_choose)
             .setSingleChoiceItems(profiles,Actions.profile(a),(d,which)->{
                 Actions.prefs(a).edit().putInt("profile",which).apply();d.dismiss();refresh.run();
-            }).setNegativeButton("Cancelar",null).show());
+            }).setNegativeButton(R.string.cancel,null).show());
         for(int i=0;i<2;i++){
             final int slot=i;String id=Actions.get(a,i);
             int n=Actions.index(id);
-            Ui.card(box,icon(a,slot,id),i==0?"Arriba, sobre Meta AI":"Abajo, sobre Muse",Actions.LABELS[n],Actions.DETAILS[n],true,()->choose(a,slot,refresh));
+            Ui.card(box,icon(a,slot,id),i==0?a.getString(R.string.slot_top):a.getString(R.string.slot_bottom),a.getString(Actions.LABELS[n]),a.getString(Actions.DETAILS[n]),true,()->choose(a,slot,refresh));
         }
-        Button swap=Ui.plain(box,"Intercambiar",()->{Actions.swap(a);refresh.run();});
+        Button swap=Ui.plain(box,a.getString(R.string.swap),()->{Actions.swap(a);refresh.run();});
         android.graphics.drawable.Drawable arrows=a.getDrawable(R.drawable.ic_swap);arrows.setTint(a.getColor(Ui.TEXT));
         swap.setCompoundDrawablesRelativeWithIntrinsicBounds(arrows,null,null,null);swap.setCompoundDrawablePadding(Ui.dp(a,8));
         LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)swap.getLayoutParams();lp.width=-2;lp.gravity=android.view.Gravity.CENTER_HORIZONTAL;
-        Ui.plain(box,"Restablecer perfil",()->{Actions.reset(a);refresh.run();});
+        Ui.plain(box,a.getString(R.string.reset_profile),()->{Actions.reset(a);refresh.run();});
     }
     /** Con los colores que tendrá en WhatsApp; en gris si no pone ninguna herramienta. */
     private static ImageView icon(Context c,int slot,String id){
@@ -31,12 +31,10 @@ final class Slots {
             !tool?R.color.text:slot==0?R.color.on_slot_top:R.color.on_slot_bottom,42,13);
     }
     private static void choose(Activity a,int slot,Runnable refresh){
-        // Quitar o conservar un botón de WhatsApp solo tiene sentido si esta versión incluye la capa.
-        String[] labels=Layer.included(a)?Actions.LABELS:Arrays.copyOf(Actions.LABELS,Actions.TOOLS);
-        new AlertDialog.Builder(a).setTitle(slot==0?"Botón de Meta AI":"Botón de Muse").setItems(labels,(d,index)->{
+        new AlertDialog.Builder(a).setTitle(slot==0?a.getString(R.string.slot_top_title):a.getString(R.string.slot_bottom_title)).setItems(Actions.labels(a),(d,index)->{
             if("app".equals(Actions.IDS[index]))chooseApp(a,slot,refresh);
             else{Actions.set(a,slot,Actions.IDS[index]);refresh.run();}
-        }).setNegativeButton("Cancelar",null).show();
+        }).setNegativeButton(R.string.cancel,null).show();
     }
     private static void chooseApp(Activity a,int slot,Runnable refresh){
         PackageManager pm=a.getPackageManager();
@@ -44,9 +42,9 @@ final class Slots {
         list.sort(Comparator.comparing(x->x.loadLabel(pm).toString(),String.CASE_INSENSITIVE_ORDER));
         String[] names=new String[list.size()];
         for(int i=0;i<names.length;i++)names[i]=list.get(i).loadLabel(pm)+" · "+list.get(i).activityInfo.packageName;
-        new AlertDialog.Builder(a).setTitle("Aplicación de destino").setItems(names,(d,index)->{
+        new AlertDialog.Builder(a).setTitle(R.string.app_choose).setItems(names,(d,index)->{
             Actions.prefs(a).edit().putString("app."+Actions.profile(a)+"."+slot,list.get(index).activityInfo.packageName).apply();
             Actions.set(a,slot,"app");refresh.run();
-        }).setNegativeButton("Cancelar",null).show();
+        }).setNegativeButton(R.string.cancel,null).show();
     }
 }

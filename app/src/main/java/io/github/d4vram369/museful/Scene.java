@@ -22,7 +22,7 @@ final class Scene extends FrameLayout {
             ImageView v;
             if(stuck!=null){
                 v=icon(i+1,top?R.drawable.ic_ring:R.drawable.ic_spark,R.color.ai,R.color.on_ai);
-                v.setContentDescription((top?"Meta AI":"Muse")+": intentar quitarlo");
+                v.setContentDescription(c.getString(R.string.scene_try,top?"Meta AI":"Muse"));
                 v.setOnClickListener(b->{
                     // Android acorta estas animaciones a cero si el usuario las desactiva.
                     float d=Ui.dp(c,5);ObjectAnimator.ofFloat(b,"translationX",0,-d,d,-d/2,0).setDuration(300).start();
@@ -30,7 +30,7 @@ final class Scene extends FrameLayout {
                 });
             }else{
                 v=icon(i+1,top?R.drawable.ic_write:R.drawable.ic_clock,top?R.color.slot_top:R.color.slot_bottom,top?R.color.on_slot_top:R.color.on_slot_bottom);
-                v.setContentDescription(top?"Secure Notes, en el lugar de Meta AI":"RemindMe, en el lugar de Muse");
+                v.setContentDescription(top?c.getString(R.string.scene_top):c.getString(R.string.scene_bottom));
                 if(animate){
                     v.setRotationY(90);
                     ObjectAnimator turn=ObjectAnimator.ofFloat(v,"rotationY",90,0).setDuration(450);turn.setStartDelay(150+i*150);turn.start();

@@ -19,7 +19,4 @@
  <item name="android:windowLightStatusBar">true</item>
  <item name="android:windowLightNavigationBar">true</item>
 </style>
-<string name="show_buttons">Tapar los botones de WhatsApp</string>
-<string name="stuck">No se puede quitar. Sigue ahí.</string>
-<string name="review_note">Revisar nota privada</string>
 </resources>

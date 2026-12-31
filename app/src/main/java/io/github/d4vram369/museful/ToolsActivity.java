@@ -19,59 +19,59 @@ public final class ToolsActivity extends Screen {
     // Conserva lo escrito al girar sin sacarlo de la memoria de la app.
     @Override public Object onRetainNonConfigurationInstance(){return message==null?null:message.getText().toString();}
     private void direct(){
-        LinearLayout box=Ui.page(this,"Chat sin guardar","Introduce el prefijo internacional. WhatsApp confirmará el destino.");
+        LinearLayout box=Ui.page(this,getString(R.string.tool_direct),getString(R.string.direct_text));
         EditText input=Ui.input(box,"+34 600 000 000",false);
         input.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
-        Ui.primary(box,"Abrir en WhatsApp",()->{
+        Ui.primary(box,getString(R.string.direct_open),()->{
             String number=input.getText().toString().replaceAll("[- +()]","");
-            if(!number.matches("[1-9][0-9]{6,14}")){input.setError("Revisa el número y su prefijo internacional");return;}
+            if(!number.matches("[1-9][0-9]{6,14}")){input.setError(getString(R.string.direct_wrong));return;}
             Ui.launch(this,new Intent(Intent.ACTION_VIEW,Uri.parse("https://wa.me/"+number)).setPackage("com.whatsapp"));
         });
     }
     private void quick(String draft){
-        LinearLayout box=Ui.page(this,"Respuestas rápidas","WhatsApp se abre con tu texto ya escrito. No se envía nada hasta que tú lo hagas.");
+        LinearLayout box=Ui.page(this,getString(R.string.tool_quick),getString(R.string.quick_text));
         List<String> phrases=null;
-        try{phrases=Phrases.read(this);}catch(Exception e){Ui.text(box,"No se pueden abrir tus frases. No se ha borrado ningún dato.",16,Ui.MUTED);}
+        try{phrases=Phrases.read(this);}catch(Exception e){Ui.text(box,getString(R.string.quick_failed),16,Ui.MUTED);}
         boolean readable=phrases!=null; // si no se leen, tampoco se escribe encima
         if(readable){
-            Ui.section(box,"1. Elige una frase");
-            if(phrases.isEmpty())Ui.text(box,"No tienes frases. Escribe una abajo y guárdala.",16,Ui.MUTED);
+            Ui.section(box,getString(R.string.quick_step1));
+            if(phrases.isEmpty())Ui.text(box,getString(R.string.quick_empty),16,Ui.MUTED);
             for(String phrase:phrases)Ui.card(box,null,null,phrase,null,false,()->pick(phrase));
             List<String> all=phrases;
-            if(!all.isEmpty())Ui.plain(box,"Quitar una frase",()->remove(all));
+            if(!all.isEmpty())Ui.plain(box,getString(R.string.quick_remove),()->remove(all));
         }
-        Ui.section(box,readable?"2. Retócala y elige el chat":"Escribe tu mensaje y elige el chat");
-        message=Ui.input(box,"Tu mensaje",true);message.setMinLines(2);
+        Ui.section(box,readable?getString(R.string.quick_step2):getString(R.string.quick_only));
+        message=Ui.input(box,getString(R.string.quick_message),true);message.setMinLines(2);
         message.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(Phrases.LENGTH)});
         if(draft!=null)message.setText(draft);
-        send=Ui.primary(box,"Elegir chat en WhatsApp",()->{
+        send=Ui.primary(box,getString(R.string.quick_send),()->{
             String text=text();
             if(text!=null)Ui.launch(this,new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text).setPackage("com.whatsapp"));
         });
-        if(readable)Ui.plain(box,"Guardar como frase",()->{
+        if(readable)Ui.plain(box,getString(R.string.quick_save),()->{
             String text=text();if(text==null)return;
-            try{Phrases.add(this,text);quick(text);Ui.toast(this,"Frase guardada.");}
-            catch(IllegalStateException e){Ui.error(this,"Ya tienes "+Phrases.MAX+" frases. Quita una para guardar otra.");}
-            catch(Exception e){Ui.error(this,"No se pudo guardar la frase.");}
+            try{Phrases.add(this,text);quick(text);Ui.toast(this,getString(R.string.quick_saved));}
+            catch(IllegalStateException e){Ui.error(this,getString(R.string.quick_full,Phrases.MAX));}
+            catch(Exception e){Ui.error(this,getString(R.string.quick_save_failed));}
         });
     }
     /** Copia la frase en el mensaje y enseña el botón que falta por pulsar. */
     private void pick(String phrase){
         message.setText(phrase);message.setSelection(message.length());message.setError(null);
         send.post(()->send.requestRectangleOnScreen(new Rect(0,0,send.getWidth(),send.getHeight())));
-        send.announceForAccessibility("Frase copiada en tu mensaje");
+        send.announceForAccessibility(getString(R.string.quick_copied));
     }
     /** El mensaje sin espacios sobrantes, o null y un aviso si está vacío. */
     private String text(){
         String text=message.getText().toString().trim();
-        if(text.isEmpty()){message.setError("Elige una frase o escribe un mensaje");message.requestFocus();return null;}
+        if(text.isEmpty()){message.setError(getString(R.string.quick_blank));message.requestFocus();return null;}
         return text;
     }
     private void remove(List<String> phrases){
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("¿Qué frase quieres quitar?").setItems(phrases.toArray(new String[0]),(d,i)->{
-            try{Phrases.remove(this,phrases.get(i));quick(message.getText().toString());Ui.toast(this,"Frase quitada.");}
-            catch(Exception e){Ui.error(this,"No se pudo quitar la frase.");}
-        }).setNegativeButton("Cancelar",null).create();
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.quick_which).setItems(phrases.toArray(new String[0]),(d,i)->{
+            try{Phrases.remove(this,phrases.get(i));quick(message.getText().toString());Ui.toast(this,getString(R.string.quick_removed));}
+            catch(Exception e){Ui.error(this,getString(R.string.quick_remove_failed));}
+        }).setNegativeButton(R.string.cancel,null).create();
         dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);dialog.show();
     }
 }

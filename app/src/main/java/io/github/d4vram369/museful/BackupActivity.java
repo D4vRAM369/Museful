@@ -23,22 +23,22 @@ public final class BackupActivity extends Screen {
     private interface Work{Runnable run() throws Exception;}
     @Override protected void onCreate(Bundle b){
         super.onCreate(b);getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-        LinearLayout box=Ui.page(this,"Copia de seguridad","Un archivo cifrado con tus notas, recordatorios, frases y ajustes.");
+        LinearLayout box=Ui.page(this,getString(R.string.backup),getString(R.string.backup_intro));
         state=Ui.text(box,"",16,Ui.ACCENT);state.setVisibility(android.view.View.GONE);
         state.setAccessibilityLiveRegion(android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        Ui.section(box,"Exportar");
-        Ui.text(box,"Elige una contraseña de al menos "+SHORTEST+" caracteres. Sin ella nadie puede abrir la copia, tampoco tú: no se puede recuperar.",15,Ui.TEXT);
-        EditText first=secret(box,"Contraseña"),second=secret(box,"Repite la contraseña");
-        Ui.primary(box,"Exportar copia",()->{
+        Ui.section(box,getString(R.string.export_title));
+        Ui.text(box,getString(R.string.export_text,SHORTEST),15,Ui.TEXT);
+        EditText first=secret(box,getString(R.string.password)),second=secret(box,getString(R.string.password_again));
+        Ui.primary(box,getString(R.string.export),()->{
             if(busy)return;
-            if(first.length()<SHORTEST){first.setError("Usa al menos "+SHORTEST+" caracteres");first.requestFocus();return;}
-            if(!first.getText().toString().equals(second.getText().toString())){second.setError("No coincide con la anterior");second.requestFocus();return;}
+            if(first.length()<SHORTEST){first.setError(getString(R.string.password_short,SHORTEST));first.requestFocus();return;}
+            if(!first.getText().toString().equals(second.getText().toString())){second.setError(getString(R.string.password_differs));second.requestFocus();return;}
             char[] password=chars(first);
             unlock(Backup.locked(this),()->{first.setText("");second.setText("");export(password);});
         });
-        Ui.section(box,"Importar");
-        Ui.text(box,"Se suma a lo que ya tienes, sin borrar ni repetir nada. Los ajustes sí se cambian por los de la copia.",15,Ui.TEXT);
-        Ui.button(box,"Elegir una copia",()->{
+        Ui.section(box,getString(R.string.import_title));
+        Ui.text(box,getString(R.string.import_text),15,Ui.TEXT);
+        Ui.button(box,getString(R.string.import_choose),()->{
             if(!busy)pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"),OPEN);
         });
     }
@@ -49,7 +49,7 @@ public final class BackupActivity extends Screen {
     }
     private static char[] chars(EditText e){char[] c=new char[e.length()];e.getText().getChars(0,c.length,c,0);return c;}
     private void export(char[] password){
-        work("Cifrando la copia…","No se pudo leer todo lo guardado, así que no se ha creado ninguna copia.",()->{
+        work(getString(R.string.exporting),getString(R.string.export_failed),()->{
             byte[] plain=Backup.collect(this).toString().getBytes(StandardCharsets.UTF_8);
             byte[] done;
             try{done=BackupBox.seal(plain,password);}finally{Arrays.fill(plain,(byte)0);Arrays.fill(password,'\0');}
@@ -63,15 +63,15 @@ public final class BackupActivity extends Screen {
     @SuppressWarnings("deprecation") // la alternativa exige añadir AndroidX
     private void pick(Intent intent,int code){
         try{startActivityForResult(intent.addCategory(Intent.CATEGORY_OPENABLE),code);}
-        catch(ActivityNotFoundException e){sealed=null;Ui.error(this,"Este móvil no tiene selector de archivos.");}
+        catch(ActivityNotFoundException e){sealed=null;Ui.error(this,getString(R.string.no_picker));}
     }
     @Override protected void onActivityResult(int code,int result,Intent data){
         super.onActivityResult(code,result,data);
         Uri uri=result==RESULT_OK&&data!=null?data.getData():null;
         if(code==SAVE){
             byte[] bytes=sealed;sealed=null;
-            if(uri==null){say("No se ha guardado ninguna copia.");return;}
-            work("Guardando…","No se pudo guardar la copia. Prueba en otra carpeta.",()->{
+            if(uri==null){say(getString(R.string.export_none));return;}
+            work(getString(R.string.saving),getString(R.string.export_save_failed),()->{
                 try{
                     if(bytes==null)throw new IOException(); // Android cerró Museful mientras se elegía la carpeta
                     try(OutputStream out=getContentResolver().openOutputStream(uri,"wt")){out.write(bytes);}
@@ -80,11 +80,11 @@ public final class BackupActivity extends Screen {
                     try{DocumentsContract.deleteDocument(getContentResolver(),uri);}catch(Exception ignored){}
                     throw e;
                 }
-                return ()->say("Copia guardada y comprobada.");
+                return ()->say(getString(R.string.export_done));
             });
-        }else if(code==OPEN&&uri!=null)work("Leyendo…","No se pudo leer el archivo.",()->{
+        }else if(code==OPEN&&uri!=null)work(getString(R.string.reading),getString(R.string.read_failed),()->{
             byte[] all=read(uri);
-            return ()->{if(BackupBox.mine(all))ask(all);else Ui.error(this,"Ese archivo no es una copia de Museful.");};
+            return ()->{if(BackupBox.mine(all))ask(all);else Ui.error(this,getString(R.string.not_backup));};
         });
     }
     private byte[] read(Uri uri) throws IOException {
@@ -97,26 +97,25 @@ public final class BackupActivity extends Screen {
     }
     private void ask(byte[] all){
         LinearLayout box=new LinearLayout(this);box.setPadding(Ui.dp(this,22),Ui.dp(this,8),Ui.dp(this,22),0);box.setOrientation(LinearLayout.VERTICAL);
-        EditText field=secret(box,"Contraseña de la copia");
-        show(new AlertDialog.Builder(this).setTitle("Abrir la copia").setView(box).setNegativeButton("Cancelar",null).setPositiveButton("Abrir",(d,w)->{
+        EditText field=secret(box,getString(R.string.backup_password));
+        show(new AlertDialog.Builder(this).setTitle(R.string.backup_unlock).setView(box).setNegativeButton(R.string.cancel,null).setPositiveButton(R.string.open,(d,w)->{
             char[] password=chars(field);
-            work("Abriendo la copia…","La contraseña no es correcta o el archivo está dañado. No se ha cambiado nada.",()->{
+            work(getString(R.string.backup_opening),getString(R.string.backup_wrong),()->{
                 byte[] plain;
                 try{plain=BackupBox.open(all,password);}finally{Arrays.fill(password,'\0');}
                 JSONObject copy;
                 try{copy=Backup.check(new String(plain,StandardCharsets.UTF_8));}finally{Arrays.fill(plain,(byte)0);}
                 int notes=copy.getJSONArray("notes").length();
-                String text="Notas: "+notes+"\nRecordatorios: "+copy.getJSONArray("reminders").length()+"\nFrases: "+copy.getJSONArray("phrases").length()
-                    +"\n\nSe suman a lo que ya tienes. Tus ajustes se cambian por los de la copia.";
-                return ()->show(new AlertDialog.Builder(this).setTitle("¿Importar esta copia?").setMessage(text).setNegativeButton("Cancelar",null)
-                    .setPositiveButton("Importar",(x,y)->unlock(notes>0,()->restore(copy))));
+                String text=getString(R.string.import_summary,notes,copy.getJSONArray("reminders").length(),copy.getJSONArray("phrases").length());
+                return ()->show(new AlertDialog.Builder(this).setTitle(R.string.import_ask).setMessage(text).setNegativeButton(R.string.cancel,null)
+                    .setPositiveButton(R.string.import_title,(x,y)->unlock(notes>0,()->restore(copy))));
             });
         }));
     }
     private void restore(JSONObject copy){
-        work("Importando…","No se pudo importar todo. No se ha borrado nada: puedes repetirlo sin que se dupliquen datos.",()->{
+        work(getString(R.string.importing),getString(R.string.import_failed),()->{
             Backup.restore(this,copy);
-            return ()->say("Copia importada.");
+            return ()->say(getString(R.string.import_done));
         });
     }
     private void show(AlertDialog.Builder builder){
@@ -139,13 +138,13 @@ public final class BackupActivity extends Screen {
         if(!needed){then.run();return;}
         int methods=BiometricManager.Authenticators.BIOMETRIC_STRONG|BiometricManager.Authenticators.DEVICE_CREDENTIAL;
         if(getSystemService(BiometricManager.class).canAuthenticate(methods)!=BiometricManager.BIOMETRIC_SUCCESS){
-            Ui.error(this,"Tus notas necesitan un bloqueo de pantalla. Configúralo en Ajustes.");return;
+            Ui.error(this,getString(R.string.backup_no_lock));return;
         }
         signal=new CancellationSignal();
-        new BiometricPrompt.Builder(this).setTitle("Confirma que eres tú").setSubtitle("La copia incluye tus notas").setAllowedAuthenticators(methods).build()
+        new BiometricPrompt.Builder(this).setTitle(getString(R.string.confirm_you)).setSubtitle(getString(R.string.confirm_you_text)).setAllowedAuthenticators(methods).build()
             .authenticate(signal,getMainExecutor(),new BiometricPrompt.AuthenticationCallback(){
                 @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r){if(!isDestroyed())then.run();}
-                @Override public void onAuthenticationError(int code,CharSequence error){if(!isDestroyed())say("Desbloqueo cancelado. No se ha cambiado nada.");}
+                @Override public void onAuthenticationError(int code,CharSequence error){if(!isDestroyed())say(getString(R.string.unlock_cancelled));}
             });
     }
     @Override protected void onDestroy(){if(signal!=null)signal.cancel();super.onDestroy();}

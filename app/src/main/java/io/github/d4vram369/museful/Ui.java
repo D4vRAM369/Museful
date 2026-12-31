@@ -103,9 +103,9 @@ final class Ui {
     }
     static void toast(Context c, String text) { Toast.makeText(c,text,Toast.LENGTH_LONG).show(); }
     static void launch(Context c, Intent i) {
-        try { c.startActivity(i); } catch (ActivityNotFoundException | SecurityException e) { toast(c,"No hay una aplicación disponible para este acceso."); }
+        try { c.startActivity(i); } catch (ActivityNotFoundException | SecurityException e) { toast(c,c.getString(R.string.no_app)); }
     }
     static void error(Activity a, String text) {
-        new AlertDialog.Builder(a).setTitle("No se pudo completar").setMessage(text).setPositiveButton("Cerrar",null).show();
+        new AlertDialog.Builder(a).setTitle(R.string.error).setMessage(text).setPositiveButton(R.string.close,null).show();
     }
 }

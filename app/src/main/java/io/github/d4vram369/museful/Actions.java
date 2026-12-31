@@ -7,14 +7,15 @@ final class Actions {
     static final String[] IDS={"notes","remind","direct","quick","app","hide","original"};
     // Las primeras TOOLS abren algo. Las demás solo cambian lo que hace la capa.
     static final int TOOLS=5;
-    static final String[] LABELS={"Secure Notes","RemindMe","Chat sin guardar","Respuestas rápidas","Abrir aplicación","Quitar botón","Dejar el de WhatsApp"};
+    static final int[] LABELS={R.string.tool_notes,R.string.tool_remind,R.string.tool_direct,R.string.tool_quick,R.string.tool_app,R.string.tool_hide,R.string.tool_original};
     // Los mismos en la app y sobre WhatsApp.
     static final int[] ICONS={R.drawable.ic_write,R.drawable.ic_clock,R.drawable.ic_chat,R.drawable.ic_bolt,R.drawable.ic_open,R.drawable.ic_off,R.drawable.ic_ring};
-    static final String[] DETAILS={"Notas cifradas. Se abren con huella o PIN y se bloquean al salir.","Te avisa a la hora que elijas sin enseñar el texto.",
-        "Escribe a un número sin añadirlo a tus contactos.","Elige una frase, retócala y mándala al chat que quieras.","La que quieras, sin salir a buscarla.",
-        "Lo tapa con el color de fondo de WhatsApp.","Se queda como está."};
+    static final int[] DETAILS={R.string.detail_notes,R.string.detail_remind,
+        R.string.detail_direct,R.string.detail_quick,R.string.detail_app,
+        R.string.detail_hide,R.string.detail_original};
     static int index(String id){return Math.max(0,Arrays.asList(IDS).indexOf(id));}
-    static String label(String id){for(int i=0;i<IDS.length;i++)if(IDS[i].equals(id))return LABELS[i];return LABELS[0];}
+    static String label(Context c,String id){return c.getString(LABELS[index(id)]);}
+    static String[] labels(Context c){return Arrays.stream(LABELS).mapToObj(c::getString).toArray(String[]::new);}
     static android.content.SharedPreferences prefs(Context c){return c.getSharedPreferences("settings",Context.MODE_PRIVATE);}
     static boolean opens(String id){return Arrays.asList(IDS).indexOf(id)<TOOLS;}
     static int theme(Context c){return prefs(c).getInt("theme",0);}
@@ -45,7 +46,7 @@ final class Actions {
         if("app".equals(id)){
             String pkg=prefs(c).getString("app."+profile(c)+"."+slot,"");
             intent=c.getPackageManager().getLaunchIntentForPackage(pkg);
-            if(intent==null){Ui.toast(c,"Configura una aplicación para este botón.");return;}
+            if(intent==null){Ui.toast(c,c.getString(R.string.app_missing));return;}
         }else{
             intent=tool(c,id);
         }

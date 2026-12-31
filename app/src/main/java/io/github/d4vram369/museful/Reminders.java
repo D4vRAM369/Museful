@@ -70,8 +70,8 @@ final class Reminders {
         }
     }
     static void channel(Context c) {
-        NotificationChannel channel=new NotificationChannel(CHANNEL,"Recordatorios privados",NotificationManager.IMPORTANCE_DEFAULT);
-        channel.setDescription("Avisos sin el texto de tus recordatorios");
+        NotificationChannel channel=new NotificationChannel(CHANNEL,c.getString(R.string.channel),NotificationManager.IMPORTANCE_DEFAULT);
+        channel.setDescription(c.getString(R.string.channel_text));
         channel.setLockscreenVisibility(Notification.VISIBILITY_SECRET);
         c.getSystemService(NotificationManager.class).createNotificationChannel(channel);
     }
@@ -92,7 +92,7 @@ final class Reminders {
         Intent intent=new Intent(c,RemindersActivity.class);
         PendingIntent open=PendingIntent.getActivity(c,0,intent,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
         Notification n=new Notification.Builder(c,CHANNEL).setSmallIcon(R.drawable.ic_bell)
-            .setContentTitle("Museful").setContentText("Tienes un recordatorio pendiente.")
+            .setContentTitle("Museful").setContentText(c.getString(R.string.alert))
             .setCategory(Notification.CATEGORY_REMINDER) // sin esto, Android lo silencia si llega recién arrancado el móvil
             .setVisibility(Notification.VISIBILITY_SECRET).setContentIntent(open).setAutoCancel(true).build();
         manager.notify(id,1,n);

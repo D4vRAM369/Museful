@@ -6,11 +6,10 @@ import java.util.*;
 /** Frases de Respuestas rápidas, cifradas como los recordatorios. Las propias van primero. */
 final class Phrases {
     static final int MAX=30, LENGTH=1000;
-    private static final List<String> INITIAL=List.of("Voy de camino.","Te respondo esta tarde.","¡Gracias! Lo reviso.");
     private static SealedFile file(Context c){return new SealedFile(c,"phrases",false);}
     static List<String> read(Context c) throws Exception {
         List<String> list=new ArrayList<>();
-        if(!file(c).exists())list.addAll(INITIAL);
+        if(!file(c).exists())list.addAll(List.of(c.getString(R.string.phrase_1),c.getString(R.string.phrase_2),c.getString(R.string.phrase_3)));
         else{JSONArray saved=new JSONArray(file(c).read());for(int i=0;i<saved.length();i++)list.add(saved.getString(i));}
         return list;
     }

@@ -638,7 +638,7 @@ public final class MuseService extends AccessibilityService implements SharedPre
         face.setLayerGravity(1,Gravity.CENTER);face.setLayerSize(1,Ui.dp(this,29),Ui.dp(this,29)); // la proporción del icono de la app
         button.setBackground(face);
         button.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
-        button.setContentDescription("Museful · "+Actions.label(id));
+        button.setContentDescription("Museful · "+Actions.label(this,id));
         return button;
     }
     /** Tapa lisa: disimula el botón y absorbe los toques para no abrir la IA sin querer. */
