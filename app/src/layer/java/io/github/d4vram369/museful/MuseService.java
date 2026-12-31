@@ -55,6 +55,7 @@ public final class MuseService extends AccessibilityService implements SharedPre
     private boolean news;       // si era Novedades, con su lápiz en el lugar de Muse
     private long hold;          // hasta cuándo conservar la capa mientras WhatsApp vuelve
     private View curtain;       // telón mientras WhatsApp se abre
+    private boolean stale;      // WhatsApp ha podido estrenar superficie: hay que volver a enganchar las copias
     private long raise;         // límite para levantarlo pase lo que pase
     private boolean outside=true;
     private long leaving;       // cuándo dejaron de verse los botones dentro de WhatsApp
@@ -150,6 +151,7 @@ public final class MuseService extends AccessibilityService implements SharedPre
         if(getPackageName().equals(source)&&!name.startsWith(getPackageName()))return;
         // Al volver de Museful la capa ya está puesta: basta la consulta que cover() deja para el final.
         if(whatsapp&&curtain==null&&SystemClock.uptimeMillis()<hold&&mask!=null&&mask.getAlpha()==1){
+            if(stale)glue(); // sin esperar a esa consulta: se puede abrir un chat antes
             if(!handler.hasCallbacks(refresh))handler.postDelayed(refresh,hold-SystemClock.uptimeMillis()+10);
             return;
         }
@@ -200,7 +202,7 @@ public final class MuseService extends AccessibilityService implements SharedPre
     private void cover(){cover(600);}
     private void cover(int time){
         if(last==null||windows==null||!settings.getBoolean("enabled",true))return;
-        outside=false;hold=SystemClock.uptimeMillis()+time;
+        outside=false;stale=true;hold=SystemClock.uptimeMillis()+time;
         prepare();show();
         handler.postDelayed(refresh,time+50);
     }
@@ -392,6 +394,7 @@ public final class MuseService extends AccessibilityService implements SharedPre
         for(Button b:buttons)if(b!=null)b.setAlpha(1);
     }
     private void left(){
+        stale=true; // al volver, las copias se habrían quedado en la superficie vieja y abrir un chat enseñaría los originales
         // Descartar la consulta dejaba a Museful creyendo que WhatsApp seguía delante: se repite al acabar la espera.
         if(SystemClock.uptimeMillis()<hold){handler.removeCallbacks(refresh);handler.postDelayed(refresh,hold-SystemClock.uptimeMillis()+10);return;}
         // Con el telón bajado, WhatsApp aún puede no figurar como aplicación activa.
@@ -519,7 +522,7 @@ public final class MuseService extends AccessibilityService implements SharedPre
             if(now-leaving>=1500){clear();lift();return;}
             handler.postDelayed(refresh,200);
         }
-        if(glued==null&&chats&&same(read,last)&&curtain==null)glue();else copies(true);
+        if(glued==null?chats&&same(read,last)&&curtain==null:stale){stale=false;glue();}else copies(true);
         show();lift();
     }
     /** «Chats» es la primera pestaña de la barra inferior; null si la barra no está. */
