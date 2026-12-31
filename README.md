@@ -53,7 +53,7 @@ adb install -r Museful-<versión>.apk
 Compara la huella SHA-256 del certificado de firma con esta:
 
 ```text
-7d13da0e81e3410b0321c0da279e929103c7da778f6b3178e77cad910acdfa23
+c6863c829b122d841f538c6479e939c7d76c3809f0ee558fd3e73e393c846e75
 ```
 
 ```bash

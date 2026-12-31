@@ -32,7 +32,7 @@ public final class NotesActivity extends Screen {
         LinearLayout box = Ui.page(this,"Secure Notes",message);
         Ui.button(box,"Desbloquear con el dispositivo",this::authenticate);
         Ui.button(box,"Volver a Museful",()->{ startActivity(new android.content.Intent(this,HomeActivity.class)); finish(); });
-        Ui.text(box,"Requiere huella fuerte o PIN/contraseña del dispositivo. No introduzcas datos importantes hasta completar las pruebas en tu Pixel.",13,Ui.MUTED);
+        Ui.text(box,"Requiere huella fuerte o PIN/contraseña del dispositivo.",13,Ui.MUTED);
     }
     private void authenticate() {
         if (authenticating) return;

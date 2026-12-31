@@ -1,0 +1,5 @@
+<!-- Para los iconos temáticos (Android 13+), que solo usan la transparencia: lápiz y reloj son huecos. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="1024" android:viewportHeight="1024">
+ <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M428 231h168a44 44 0 0 1 44 44v168a44 44 0 0 1-44 44h-168a44 44 0 0 1-44-44v-168a44 44 0 0 1 44-44zM445 424l5-34 75-75 30 30-75 75zM533 307l11-11q9-9 18 0l12 12q9 9 0 18l-11 11z"/>
+ <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M428 538h168a44 44 0 0 1 44 44v168a44 44 0 0 1-44 44h-168a44 44 0 0 1-44-44v-168a44 44 0 0 1 44-44zM512 588.5a77 77 0 1 0 0 154 77 77 0 1 0 0-154zM512 607.5a58 58 0 1 0 0 116 58 58 0 1 0 0-116zM502.5 631a9.5 9.5 0 0 1 19 0v30.25l24.2 18.150a9.5 9.5 0 0 1-11.4 15.2l-28-21a9.5 9.5 0 0 1-3.8-7.6z"/>
+</vector>
