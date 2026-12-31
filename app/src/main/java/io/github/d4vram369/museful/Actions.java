@@ -10,7 +10,7 @@ final class Actions {
     static final String[] LABELS={"Secure Notes","RemindMe","Chat sin guardar","Respuestas rápidas","Abrir aplicación","Quitar botón","Dejar el de WhatsApp"};
     static final String[] SYMBOLS={"✎","◷","＋","⚡","↗","⊘","○"};
     // Para las pantallas de la app. La capa sigue usando SYMBOLS.
-    static final int[] ICONS={R.drawable.ic_note,R.drawable.ic_bell,R.drawable.ic_chat,R.drawable.ic_bolt,R.drawable.ic_open,R.drawable.ic_off,R.drawable.ic_ring};
+    static final int[] ICONS={R.drawable.ic_note,R.drawable.ic_clock,R.drawable.ic_chat,R.drawable.ic_bolt,R.drawable.ic_open,R.drawable.ic_off,R.drawable.ic_ring};
     static final String[] DETAILS={"Notas cifradas. Se abren con huella o PIN y se bloquean al salir.","Te avisa a la hora que elijas sin enseñar el texto.",
         "Escribe a un número sin añadirlo a tus contactos.","Elige una frase, retócala y mándala al chat que quieras.","La que quieras, sin salir a buscarla.",
         "Lo tapa con el color de fondo de WhatsApp.","Se queda como está."};
