@@ -8,15 +8,13 @@ final class Actions {
     // Las primeras TOOLS abren algo. Las demás solo cambian lo que hace la capa.
     static final int TOOLS=5;
     static final String[] LABELS={"Secure Notes","RemindMe","Chat sin guardar","Respuestas rápidas","Abrir aplicación","Quitar botón","Dejar el de WhatsApp"};
-    static final String[] SYMBOLS={"✎","◷","＋","⚡","↗","⊘","○"};
-    // Para las pantallas de la app. La capa sigue usando SYMBOLS.
-    static final int[] ICONS={R.drawable.ic_note,R.drawable.ic_clock,R.drawable.ic_chat,R.drawable.ic_bolt,R.drawable.ic_open,R.drawable.ic_off,R.drawable.ic_ring};
+    // Los mismos en la app y sobre WhatsApp.
+    static final int[] ICONS={R.drawable.ic_write,R.drawable.ic_clock,R.drawable.ic_chat,R.drawable.ic_bolt,R.drawable.ic_open,R.drawable.ic_off,R.drawable.ic_ring};
     static final String[] DETAILS={"Notas cifradas. Se abren con huella o PIN y se bloquean al salir.","Te avisa a la hora que elijas sin enseñar el texto.",
         "Escribe a un número sin añadirlo a tus contactos.","Elige una frase, retócala y mándala al chat que quieras.","La que quieras, sin salir a buscarla.",
         "Lo tapa con el color de fondo de WhatsApp.","Se queda como está."};
     static int index(String id){return Math.max(0,Arrays.asList(IDS).indexOf(id));}
     static String label(String id){for(int i=0;i<IDS.length;i++)if(IDS[i].equals(id))return LABELS[i];return LABELS[0];}
-    static String symbol(String id){for(int i=0;i<IDS.length;i++)if(IDS[i].equals(id))return SYMBOLS[i];return SYMBOLS[0];}
     static android.content.SharedPreferences prefs(Context c){return c.getSharedPreferences("settings",Context.MODE_PRIVATE);}
     static boolean opens(String id){return Arrays.asList(IDS).indexOf(id)<TOOLS;}
     static int theme(Context c){return prefs(c).getInt("theme",0);}

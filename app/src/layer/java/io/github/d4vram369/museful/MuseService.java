@@ -4,7 +4,7 @@ import android.accessibilityservice.AccessibilityService;
 import android.content.*;
 import android.content.res.Configuration;
 import android.graphics.*;
-import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.*;
 import android.os.*;
 import android.view.*;
 import android.view.accessibility.*;
@@ -630,9 +630,12 @@ public final class MuseService extends AccessibilityService implements SharedPre
         button.setMinWidth(0);button.setMinHeight(0);button.setMinimumWidth(0);button.setMinimumHeight(0);
         // Sin clear(): destaparía los botones de WhatsApp antes de abrirse el destino. refresh() la retira después.
         button.setOnClickListener(v->{used=SystemClock.uptimeMillis();Actions.launch(this,slot);});
-        button.setBackground(round(slot==0?GREEN:0xffc5f580,13));button.setTextSize(22);button.setTextColor(slot==0?0xffdfff9c:0xff17372c);
+        Drawable icon=getDrawable(Actions.ICONS[Actions.index(id)]).mutate();icon.setTint(slot==0?0xffdfff9c:0xff17372c);
+        LayerDrawable face=new LayerDrawable(new Drawable[]{round(slot==0?GREEN:0xffc5f580,13),icon});
+        face.setLayerGravity(1,Gravity.CENTER);face.setLayerSize(1,Ui.dp(this,29),Ui.dp(this,29)); // la proporción del icono de la app
+        button.setBackground(face);
         button.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
-        button.setText(Actions.symbol(id));button.setContentDescription("Museful · "+Actions.label(id));
+        button.setContentDescription("Museful · "+Actions.label(id));
         return button;
     }
     /** Tapa lisa: disimula el botón y absorbe los toques para no abrir la IA sin querer. */

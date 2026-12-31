@@ -29,7 +29,7 @@ final class Scene extends FrameLayout {
                     b.performHapticFeedback(HapticFeedbackConstants.REJECT);stuck.run();
                 });
             }else{
-                v=icon(i+1,top?R.drawable.ic_note:R.drawable.ic_clock,top?R.color.slot_top:R.color.slot_bottom,top?R.color.on_slot_top:R.color.on_slot_bottom);
+                v=icon(i+1,top?R.drawable.ic_write:R.drawable.ic_clock,top?R.color.slot_top:R.color.slot_bottom,top?R.color.on_slot_top:R.color.on_slot_bottom);
                 v.setContentDescription(top?"Secure Notes, en el lugar de Meta AI":"RemindMe, en el lugar de Muse");
                 if(animate){
                     v.setRotationY(90);
