@@ -10,7 +10,7 @@ public final class RemindersActivity extends Activity {
     @Override public void onCreate(Bundle b){super.onCreate(b);Layer.returnOnBack(this);getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);}
     @Override protected void onResume(){super.onResume();show();if(getIntent().getBooleanExtra("from_note",false)){getIntent().removeExtra("from_note");create();}}
     private void show(){
-        LinearLayout box=Ui.page(this,"RemindMe","Avisos locales de horario aproximado. Android puede retrasarlos para ahorrar batería.");
+        LinearLayout box=Ui.page(this,"RemindMe",Reminders.exact(this)?"Avisos locales a la hora que elijas.":"Avisos locales de horario aproximado. Android puede retrasarlos unos 10 minutos.");
         boolean notifications=getSystemService(NotificationManager.class).areNotificationsEnabled();
         Ui.text(box,notifications?"Notificaciones activadas. El aviso no mostrará el título.":"Activa las notificaciones para recibir avisos.",14,Ui.MUTED);
         if(!notifications)Ui.button(box,"Permitir notificaciones",()->{

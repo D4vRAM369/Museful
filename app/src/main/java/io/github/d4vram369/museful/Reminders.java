@@ -36,7 +36,14 @@ final class Reminders {
         return PendingIntent.getBroadcast(c,0,i,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
     }
     private static void schedule(Context c,String id,long when) {
-        c.getSystemService(AlarmManager.class).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,Math.max(when,System.currentTimeMillis()+1000),pending(c,id));
+        AlarmManager alarms=c.getSystemService(AlarmManager.class);
+        long at=Math.max(when,System.currentTimeMillis()+1000);
+        // Una alarma aproximada puede llegar 10 minutos tarde. Solo se usa si Android 12 niega el permiso.
+        if(exact(c))alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pending(c,id));
+        else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pending(c,id));
+    }
+    static boolean exact(Context c) {
+        return Build.VERSION.SDK_INT<31||c.getSystemService(AlarmManager.class).canScheduleExactAlarms();
     }
     static synchronized void reschedule(Context c) throws Exception {
         JSONArray list=read(c);

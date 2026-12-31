@@ -14,8 +14,10 @@ public final class NotesActivity extends Activity {
     private JSONArray notes;
     private long unlockDeadline;
     private EditText editor;
+    private int editing;        // posición de la nota abierta; -1 si es nueva
+    private String original;    // su texto guardado, para saber si hay cambios
     private AlertDialog dialog;
-    private final Runnable expire = () -> lock("Sesión bloqueada. Los cambios sin guardar se han descartado.");
+    private final Runnable expire = () -> lock("Sesión bloqueada.");
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);Layer.returnOnBack(this); getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         showLocked("Las notas se guardan cifradas en este dispositivo. Sin recuperación ni copia de seguridad.");
@@ -26,6 +28,7 @@ public final class NotesActivity extends Activity {
         lock("Bóveda bloqueada."); super.onPause();
     }
     private void showLocked(String message) {
+        if(draft().exists())message+=" Tu texto sin guardar está cifrado: vuelve al desbloquear.";
         LinearLayout box = Ui.page(this,"Secure Notes",message);
         Ui.button(box,"Desbloquear con el dispositivo",this::authenticate);
         Ui.button(box,"Volver a Museful",()->{ startActivity(new android.content.Intent(this,HomeActivity.class)); finish(); });
@@ -56,18 +59,43 @@ public final class NotesActivity extends Activity {
         try {
             String raw = new SealedFile(this,"notes",true).read();
             notes=raw.isEmpty()?new JSONArray():new JSONArray(raw);
-            unlocked=true; handler.postDelayed(expire,Math.max(1,unlockDeadline-SystemClock.elapsedRealtime())); showNotes();
+            unlocked=true; handler.postDelayed(expire,Math.max(1,unlockDeadline-SystemClock.elapsedRealtime())); showNotes(); restore();
         } catch(Exception e) { lock("No se pudo abrir la bóveda. No se ha borrado ningún dato."); }
     }
     private void lock(String message) {
         handler.removeCallbacks(expire);
         if(dialog!=null) {dialog.dismiss();dialog=null;}
-        if(editor!=null) {editor.setText("");editor=null;}
+        if(editor!=null) {if(!keep())message+=" No se pudo conservar el texto sin guardar.";editor.setText("");editor=null;}
         notes=null; unlocked=false; showLocked(message);
+    }
+    private SealedFile draft() { return new SealedFile(this,"draft",true); }
+    /** Cifra lo que se estaba escribiendo. La clave exige haberse autenticado hace menos de 60 s; el bloqueo llega a los 55. */
+    private boolean keep() {
+        String text=editor.getText().toString();
+        if(text.equals(original)||text.trim().isEmpty()){draft().delete();return true;}
+        try {
+            draft().write(new JSONObject().put("index",editing).put("original",original).put("text",text).toString());
+            return true;
+        } catch(Exception e) { return false; }
+    }
+    /** Reabre el editor con el borrador. El archivo se conserva hasta guardar o cancelar. */
+    private void restore() {
+        if(!draft().exists())return;
+        try {
+            JSONObject saved=new JSONObject(draft().read());
+            int index=saved.getInt("index");
+            // Si la nota ya no es la misma, el borrador se abre como nota nueva para no sustituir otra.
+            if(index>=0&&!saved.getString("original").equals(notes.optString(index)))index=-1;
+            edit(index); editor.setText(saved.getString("text")); editor.setSelection(editor.length());
+        } catch(Exception e) { Ui.toast(this,"No se pudo recuperar el texto sin guardar."); }
+    }
+    /** El usuario ha guardado, eliminado o cancelado: ya no hay nada que recuperar. */
+    private void close() {
+        draft().delete(); dialog.dismiss(); editor.setText(""); editor=null;
     }
     private void showNotes() {
         if(!unlocked)return;
-        LinearLayout box = Ui.page(this,"Secure Notes","Sesión de 60 segundos · Guarda antes de salir.");
+        LinearLayout box = Ui.page(this,"Secure Notes","Sesión de 60 segundos · Si se bloquea, lo que escribes se conserva cifrado.");
         Ui.button(box,"＋ Nueva nota",()->edit(-1));
         Ui.button(box,"Bloquear ahora",()->lock("Bóveda bloqueada."));
         if(notes.length()==0)Ui.text(box,"Tu bóveda está vacía.",16,Ui.MUTED);
@@ -86,11 +114,14 @@ public final class NotesActivity extends Activity {
                 | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         editor.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         editor.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(8000)});
-        editor.setText(index<0?"":notes.optString(index));
+        editing=index; original=index<0?"":notes.optString(index); editor.setText(original);
         dialog=new AlertDialog.Builder(this).setTitle(index<0?"Nueva nota":"Editar nota").setView(editor)
-            .setPositiveButton("Guardar",null).setNegativeButton("Cancelar",null)
+            .setPositiveButton("Guardar",null).setNegativeButton("Cancelar",(d,w)->d.cancel())
+            .setOnCancelListener(d->{if(editor!=null)close();})
             .setNeutralButton(index<0?"Recordarme":"Eliminar",null).create();
-        dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE); dialog.show();
+        dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        dialog.setCanceledOnTouchOutside(false); // un toque fuera no debe descartar lo escrito
+        dialog.show();
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             if(!unlocked)return;
             String text=editor.getText().toString().trim(); if(text.isEmpty()){editor.setError("Escribe una nota");return;}
@@ -98,7 +129,7 @@ public final class NotesActivity extends Activity {
                 JSONArray copy=new JSONArray(notes.toString());
                 if(index<0)copy.put(text);else copy.put(index,text);
                 new SealedFile(this,"notes",true).write(copy.toString());
-                notes=copy; dialog.dismiss(); editor.setText(""); editor=null; showNotes();
+                notes=copy; close(); showNotes();
             } catch(Exception e) { lock("No se pudo guardar. Se conserva la última versión guardada."); }
         });
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->{
@@ -107,7 +138,7 @@ public final class NotesActivity extends Activity {
                 try {
                     JSONArray copy=new JSONArray(notes.toString());copy.put(editor.getText().toString().trim());
                     new SealedFile(this,"notes",true).write(copy.toString());
-                    dialog.dismiss();editor.setText("");editor=null;notes=copy;
+                    close();notes=copy;
                     startActivity(new android.content.Intent(this,RemindersActivity.class).putExtra("from_note",true));
                 }catch(Exception e){lock("No se pudo guardar la nota.");}
                 return;
@@ -117,7 +148,7 @@ public final class NotesActivity extends Activity {
                 try {
                     JSONArray copy=new JSONArray(notes.toString());copy.remove(index);
                     new SealedFile(this,"notes",true).write(copy.toString()); notes=copy;
-                    dialog.dismiss();editor.setText("");editor=null;showNotes();
+                    close();showNotes();
                 } catch(Exception e){lock("No se pudo guardar la eliminación.");}
             }).setNegativeButton("Cancelar",null).show().getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         });

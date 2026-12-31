@@ -13,7 +13,7 @@ public final class HomeActivity extends Activity {
     @Override protected void onResume(){super.onResume();if(!isFinishing())show();}
     private void show(){
         boolean layer=Layer.included(this);
-        LinearLayout box=Ui.page(this,"Haz tuyos los botones.","Museful · 0.2.4 alpha"+(layer?"":" · sin capa"));
+        LinearLayout box=Ui.page(this,"Haz tuyos los botones.","Museful · 0.2.5 alpha"+(layer?"":" · sin capa"));
         if(layer&&!Layer.authorized(this)){
             Ui.section(box,"Falta un permiso");
             Ui.text(box,"Sin Accesibilidad, Museful no puede tapar los botones de WhatsApp.",15,Ui.TEXT);

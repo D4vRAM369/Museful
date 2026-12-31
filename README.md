@@ -1,4 +1,4 @@
-# Museful · Alpha 0.2.4
+# Museful · Alpha 0.2.5
 
 Museful es una aplicación independiente de Android que pone dos accesos personales sobre los botones del asistente y Muse en el inicio de WhatsApp. Usa la accesibilidad de Android y no modifica los APK de WhatsApp.
 
@@ -12,7 +12,7 @@ Instala únicamente Museful, sin desinstalar ni reemplazar WhatsApp.
 
 ```bash
 adb devices -l
-adb -d install -r Museful-0.2.4-alpha.apk
+adb -d install -r Museful-0.2.5-alpha.apk
 adb -d shell am start -n io.github.d4vram369.museful/.HomeActivity
 ```
 
@@ -34,7 +34,7 @@ El teclado es una aplicación externa al almacenamiento de Museful. Se solicita 
 
 Los títulos se cifran con otra clave del Keystore que no exige biometría para poder notificar en segundo plano. Los avisos muestran solo «Tienes un recordatorio pendiente». La lista se abre dentro de Museful sin autenticación biométrica. No es una segunda bóveda.
 
-Se usa AlarmManager con horario aproximado y se reprograma tras reiniciar. Android puede retrasar los avisos por batería, bloqueo o restricciones del fabricante. No solicita alarmas exactas. Requiere permiso de notificaciones. Los avisos permanecen en la lista hasta completarlos o cancelarlos. Un recordatorio vencido y no completado puede volver a notificarse al reiniciar.
+Se usa AlarmManager con alarmas exactas y se reprograma tras reiniciar. Los avisos no dependen de WhatsApp. En Android 12, si se niega el permiso de alarmas exactas, el horario pasa a ser aproximado. Forzar la detención de Museful cancela los avisos programados. Requiere permiso de notificaciones. Los avisos permanecen en la lista hasta completarlos o cancelarlos. Un recordatorio vencido y no completado puede volver a notificarse al reiniciar.
 
 ## Compilación y pruebas
 

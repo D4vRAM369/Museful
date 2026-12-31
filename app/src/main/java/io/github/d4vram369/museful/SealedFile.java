@@ -38,6 +38,7 @@ final class SealedFile {
         return generator.generateKey();
     }
     boolean exists() { return file.getBaseFile().exists() || new File(file.getBaseFile() + ".bak").exists(); }
+    void delete() { file.delete(); }
     String read() throws GeneralSecurityException, IOException {
         if (!exists()) return "";
         byte[] all = file.readFully();

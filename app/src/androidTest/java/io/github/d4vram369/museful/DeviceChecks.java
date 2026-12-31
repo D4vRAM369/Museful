@@ -38,6 +38,10 @@ public final class DeviceChecks extends Instrumentation {
             if(!file.read().isEmpty())throw new AssertionError("New file");
             file.write("Texto de prueba");
             if(!"Texto de prueba".equals(new SealedFile(c,name,false).read()))throw new AssertionError("Persistence");
+            // El borrador de Secure Notes se borra y se vuelve a crear con la misma clave.
+            file.delete();
+            if(file.exists()||!file.read().isEmpty())throw new AssertionError("Delete");
+            file.write("Texto de prueba");
             java.io.File disk=new java.io.File(c.getFilesDir(),name+".sealed");
             byte[] raw=java.nio.file.Files.readAllBytes(disk.toPath());raw[raw.length-1]^=1;
             java.nio.file.Files.write(disk.toPath(),raw);
