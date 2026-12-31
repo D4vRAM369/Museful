@@ -18,7 +18,7 @@ public final class HomeActivity extends Screen {
     private void show(){
         boolean layer=Layer.included(this);
         if(scroll!=null)position=scroll.getScrollY();
-        LinearLayout box=Ui.page(this,"Haz tuyos los botones.","Museful 0.3.1 alpha"+(layer?"":", sin capa"));
+        LinearLayout box=Ui.page(this,"Haz tuyos los botones.","Museful 0.4.0 alpha"+(layer?"":", sin capa"));
         scroll=(ScrollView)box.getParent();
         // Antes del primer dibujo: con post() se vería un fotograma desde arriba.
         ScrollView fresh=scroll;
@@ -45,8 +45,11 @@ public final class HomeActivity extends Screen {
         }
         if(layer)layerSection(box);
         lookSection(box);
+        Ui.section(box,"Copia de seguridad");
+        Ui.text(box,"Guarda tus notas, recordatorios, frases y ajustes en un archivo cifrado, o recupéralos.",14,Ui.MUTED);
+        Ui.button(box,"Exportar o importar",()->startActivity(new Intent(this,BackupActivity.class)));
         Ui.button(box,"Ver la introducción",()->startActivity(new Intent(this,OnboardingActivity.class)));
-        Ui.text(box,"Sin conexión a Internet ni copias de seguridad. Las notas se pierden al desinstalar o perder las claves del dispositivo. Esta alpha necesita pruebas físicas antes de guardar información importante.",13,Ui.MUTED);
+        Ui.text(box,"Sin conexión a Internet. Al desinstalar se pierde todo lo que no esté en una copia exportada. Esta alpha necesita pruebas físicas antes de guardar información importante.",13,Ui.MUTED);
     }
     private void lookSection(LinearLayout box){
         Ui.section(box,"Aspecto de Museful");

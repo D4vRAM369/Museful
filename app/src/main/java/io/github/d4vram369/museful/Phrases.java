@@ -21,5 +21,7 @@ final class Phrases {
         list.add(0,text);write(c,list);
     }
     static void remove(Context c,String text) throws Exception {List<String> list=read(c);list.remove(text);write(c,list);}
-    private static void write(Context c,List<String> list) throws Exception {file(c).write(new JSONArray(list).toString());}
+    /** Si el usuario ha tocado la lista; si no, solo están las de ejemplo. */
+    static boolean custom(Context c){return file(c).exists();}
+    static void write(Context c,List<String> list) throws Exception {file(c).write(new JSONArray(list).toString());}
 }

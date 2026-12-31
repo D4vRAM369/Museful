@@ -16,6 +16,9 @@
   <activity android:name=".NotesActivity" android:theme="@style/Screen" android:exported="false" android:excludeFromRecents="true"/>
   <activity android:name=".RemindersActivity" android:theme="@style/Screen" android:exported="false" android:excludeFromRecents="true"/>
   <activity android:name=".ToolsActivity" android:theme="@style/Screen" android:exported="false"/>
+  <!-- Girar no debe perder la contraseña a medio escribir ni la copia que espera carpeta. -->
+  <activity android:name=".BackupActivity" android:theme="@style/Screen" android:exported="false" android:excludeFromRecents="true"
+   android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"/>
   <receiver android:name=".ReminderReceiver" android:exported="false"/>
   <receiver android:name=".BootReceiver" android:exported="false">
    <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>

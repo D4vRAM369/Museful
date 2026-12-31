@@ -24,6 +24,24 @@ final class Reminders {
             throw e;
         }
     }
+    /** Suma los de una copia. Los que ya pasaron quedan en la lista, sin avisar de golpe. */
+    static synchronized void merge(Context c,JSONArray copy) throws Exception {
+        JSONArray list=read(c),fresh=new JSONArray();
+        java.util.Set<String> known=new java.util.HashSet<>();
+        for(int i=0;i<list.length();i++)known.add(list.getJSONObject(i).getLong("when")+list.getJSONObject(i).getString("title"));
+        for(int i=0;i<copy.length();i++){
+            String title=copy.getJSONObject(i).getString("title");long when=copy.getJSONObject(i).getLong("when");
+            if(!known.add(when+title))continue;
+            JSONObject item=new JSONObject().put("id",UUID.randomUUID().toString()).put("title",title).put("when",when);
+            list.put(item);fresh.put(item);
+        }
+        if(fresh.length()==0)return;
+        new SealedFile(c,"reminders",false).write(list.toString());
+        for(int i=0;i<fresh.length();i++){
+            JSONObject item=fresh.getJSONObject(i);
+            if(item.getLong("when")>System.currentTimeMillis())schedule(c,item.getString("id"),item.getLong("when"));
+        }
+    }
     static synchronized void remove(Context c,String id) throws Exception {
         JSONArray list=read(c),copy=new JSONArray();
         for(int i=0;i<list.length();i++)if(!id.equals(list.getJSONObject(i).getString("id")))copy.put(list.get(i));
