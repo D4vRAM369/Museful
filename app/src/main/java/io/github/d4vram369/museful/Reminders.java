@@ -93,6 +93,7 @@ final class Reminders {
         PendingIntent open=PendingIntent.getActivity(c,0,intent,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
         Notification n=new Notification.Builder(c,CHANNEL).setSmallIcon(R.drawable.ic_bell)
             .setContentTitle("Museful").setContentText("Tienes un recordatorio pendiente.")
+            .setCategory(Notification.CATEGORY_REMINDER) // sin esto, Android lo silencia si llega recién arrancado el móvil
             .setVisibility(Notification.VISIBILITY_SECRET).setContentIntent(open).setAutoCancel(true).build();
         manager.notify(id,1,n);
         // Keep the entry until the user completes it, even if they dismiss the notification.
