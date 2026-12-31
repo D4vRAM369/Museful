@@ -37,6 +37,9 @@ final class Actions {
         for(int slot=0;slot<2;slot++)edit.remove("action."+profile(c)+"."+slot).remove("app."+profile(c)+"."+slot);
         edit.apply();
     }
+    static Intent tool(Context c,String id){
+        return new Intent(c,"notes".equals(id)?NotesActivity.class:"remind".equals(id)?RemindersActivity.class:ToolsActivity.class).putExtra("tool",id);
+    }
     static void launch(Context c,int slot){
         String id=get(c,slot);
         if(!opens(id))return;
@@ -46,8 +49,7 @@ final class Actions {
             intent=c.getPackageManager().getLaunchIntentForPackage(pkg);
             if(intent==null){Ui.toast(c,"Configura una aplicación para este botón.");return;}
         }else{
-            intent=new Intent(c,"notes".equals(id)?NotesActivity.class:"remind".equals(id)?RemindersActivity.class:ToolsActivity.class);
-            intent.putExtra("tool",id);
+            intent=tool(c,id);
         }
         if(!(c instanceof android.app.Activity)){
             // Desde la capa: sin animación, para que WhatsApp no se deslice y asome lo tapado.

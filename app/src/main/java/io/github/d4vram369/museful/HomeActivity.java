@@ -18,7 +18,7 @@ public final class HomeActivity extends Screen {
     private void show(){
         boolean layer=Layer.included(this);
         if(scroll!=null)position=scroll.getScrollY();
-        LinearLayout box=Ui.page(this,"Haz tuyos los botones.","Museful 0.3.0 alpha"+(layer?"":", sin capa"));
+        LinearLayout box=Ui.page(this,"Haz tuyos los botones.","Museful 0.3.1 alpha"+(layer?"":", sin capa"));
         scroll=(ScrollView)box.getParent();
         // Antes del primer dibujo: con post() se vería un fotograma desde arriba.
         ScrollView fresh=scroll;
@@ -31,13 +31,17 @@ public final class HomeActivity extends Screen {
             Ui.primary(box,"Dar permiso de Accesibilidad",()->Layer.request(this));
         }
         Ui.section(box,"Tus herramientas");
-        Ui.card(box,Ui.icon(this,R.drawable.ic_note,R.color.slot_top,R.color.on_slot_top,42,13),null,"Secure Notes","Notas cifradas, con huella o PIN",false,()->startActivity(new Intent(this,NotesActivity.class)));
-        Ui.card(box,Ui.icon(this,R.drawable.ic_bell,R.color.slot_bottom,R.color.on_slot_bottom,42,13),null,"RemindMe","Avisos que no enseñan su contenido",false,()->startActivity(new Intent(this,RemindersActivity.class)));
+        // Todas menos «Abrir aplicación», que depende de la que se elija en cada botón.
+        for(int i=0;i<Actions.TOOLS-1;i++){
+            String id=Actions.IDS[i];boolean dark=i%2==0;
+            Ui.card(box,Ui.icon(this,Actions.ICONS[i],dark?R.color.slot_top:R.color.slot_bottom,dark?R.color.on_slot_top:R.color.on_slot_bottom,42,13),
+                null,Actions.LABELS[i],Actions.DETAILS[i],false,()->Ui.launch(this,Actions.tool(this,id)));
+        }
         Ui.section(box,"Los dos botones");
         Slots.show(this,box,this::show);
         for(int i=0;i<2;i++){
             final int slot=i;String id=Actions.get(this,i);
-            if(Actions.opens(id))Ui.button(box,"Probar "+Actions.label(id),()->Actions.launch(this,slot));
+            if("app".equals(id))Ui.button(box,"Probar la aplicación "+(i==0?"de arriba":"de abajo"),()->Actions.launch(this,slot));
         }
         if(layer)layerSection(box);
         lookSection(box);
