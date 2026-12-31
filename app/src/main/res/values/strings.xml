@@ -29,6 +29,8 @@
 <string name="slot_top_title">Meta AI button</string>
 <string name="slot_bottom_title">Muse button</string>
 <string name="app_choose">App to open</string>
+<string name="app_search">Search apps</string>
+<string name="app_none">No app matches that name.</string>
 <string name="home_title">Make the buttons yours.</string>
 <string name="access_needed">One permission missing</string>
 <string name="access_needed_text">Without Accessibility access, Museful can\'t cover the WhatsApp buttons.</string>

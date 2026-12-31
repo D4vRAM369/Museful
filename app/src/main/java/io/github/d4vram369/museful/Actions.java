@@ -39,13 +39,20 @@ final class Actions {
     static Intent tool(Context c,String id){
         return new Intent(c,"notes".equals(id)?NotesActivity.class:"remind".equals(id)?RemindersActivity.class:ToolsActivity.class).putExtra("tool",id);
     }
+    private static Intent appIntent(Context c,int slot){
+        return c.getPackageManager().getLaunchIntentForPackage(prefs(c).getString("app."+profile(c)+"."+slot,""));
+    }
+    /** La aplicación elegida para un botón; null si no hay o ya no está instalada. */
+    static ActivityInfo app(Context c,int slot){
+        Intent intent=appIntent(c,slot);
+        return intent==null?null:intent.resolveActivityInfo(c.getPackageManager(),0);
+    }
     static void launch(Context c,int slot){
         String id=get(c,slot);
         if(!opens(id))return;
         Intent intent;
         if("app".equals(id)){
-            String pkg=prefs(c).getString("app."+profile(c)+"."+slot,"");
-            intent=c.getPackageManager().getLaunchIntentForPackage(pkg);
+            intent=appIntent(c,slot);
             if(intent==null){Ui.toast(c,c.getString(R.string.app_missing));return;}
         }else{
             intent=tool(c,id);

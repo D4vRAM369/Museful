@@ -29,6 +29,8 @@
 <string name="slot_top_title">Botón de Meta AI</string>
 <string name="slot_bottom_title">Botón de Muse</string>
 <string name="app_choose">Aplicación de destino</string>
+<string name="app_search">Buscar aplicación</string>
+<string name="app_none">Ninguna aplicación se llama así.</string>
 <string name="home_title">Haz tuyos los botones.</string>
 <string name="access_needed">Falta un permiso</string>
 <string name="access_needed_text">Sin Accesibilidad, Museful no puede tapar los botones de WhatsApp.</string>

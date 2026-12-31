@@ -44,6 +44,8 @@ public final class HostChecks {
         List<String> joined=BackupBox.merge(mine,incoming,9);
         check(joined.equals(List.of("a","b","c","d"))&&BackupBox.merge(joined,incoming,9).equals(joined));
         check(BackupBox.merge(mine,incoming,3).equals(List.of("a","b","c"))&&BackupBox.merge(mine,incoming,1).equals(mine));
+        check(Search.matches("Cámara","camara")&&Search.matches("camara","CÁMARA")&&Search.matches("Google Maps"," maps "));
+        check(Search.matches("Spotify","")&&!Search.matches("Spotify","maps"));
         System.out.println("PASS "+total+" host checks");
     }
 }
