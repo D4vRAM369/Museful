@@ -4,24 +4,35 @@ import android.content.*;
 import android.os.*;
 import android.widget.*;
 
-public final class HomeActivity extends Activity {
+public final class HomeActivity extends Screen {
     @Override protected void onCreate(Bundle b){
         super.onCreate(b);
         // Se cierra al abrir la introducción para que «atrás» salga de la app y no vuelva a lanzarla.
         if(!Actions.prefs(this).getBoolean("onboarded",false)){startActivity(new Intent(this,OnboardingActivity.class));finish();}
     }
+    private ScrollView scroll;
+    private int position; // altura a la que estaba la pantalla, para no saltar arriba al redibujar o cambiar de aspecto
+    @Override protected void onRestoreInstanceState(Bundle b){super.onRestoreInstanceState(b);position=b.getInt("position");}
+    @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);if(scroll!=null)b.putInt("position",scroll.getScrollY());}
     @Override protected void onResume(){super.onResume();if(!isFinishing())show();}
     private void show(){
         boolean layer=Layer.included(this);
-        LinearLayout box=Ui.page(this,"Haz tuyos los botones.","Museful · 0.2.5 alpha"+(layer?"":" · sin capa"));
+        if(scroll!=null)position=scroll.getScrollY();
+        LinearLayout box=Ui.page(this,"Haz tuyos los botones.","Museful 0.3.0 alpha"+(layer?"":", sin capa"));
+        scroll=(ScrollView)box.getParent();
+        // Antes del primer dibujo: con post() se vería un fotograma desde arriba.
+        ScrollView fresh=scroll;
+        fresh.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener(){
+            @Override public boolean onPreDraw(){fresh.getViewTreeObserver().removeOnPreDrawListener(this);fresh.scrollTo(0,position);return true;}
+        });
         if(layer&&!Layer.authorized(this)){
             Ui.section(box,"Falta un permiso");
             Ui.text(box,"Sin Accesibilidad, Museful no puede tapar los botones de WhatsApp.",15,Ui.TEXT);
-            Ui.button(box,"Dar permiso de Accesibilidad",()->Layer.request(this));
+            Ui.primary(box,"Dar permiso de Accesibilidad",()->Layer.request(this));
         }
         Ui.section(box,"Tus herramientas");
-        Ui.button(box,"✎  Secure Notes",()->startActivity(new Intent(this,NotesActivity.class)));
-        Ui.button(box,"◷  RemindMe",()->startActivity(new Intent(this,RemindersActivity.class)));
+        Ui.card(box,Ui.icon(this,R.drawable.ic_note,R.color.slot_top,R.color.on_slot_top,42,13),null,"Secure Notes","Notas cifradas, con huella o PIN",false,()->startActivity(new Intent(this,NotesActivity.class)));
+        Ui.card(box,Ui.icon(this,R.drawable.ic_bell,R.color.slot_bottom,R.color.on_slot_bottom,42,13),null,"RemindMe","Avisos que no enseñan su contenido",false,()->startActivity(new Intent(this,RemindersActivity.class)));
         Ui.section(box,"Los dos botones");
         Slots.show(this,box,this::show);
         for(int i=0;i<2;i++){
@@ -29,12 +40,27 @@ public final class HomeActivity extends Activity {
             if(Actions.opens(id))Ui.button(box,"Probar "+Actions.label(id),()->Actions.launch(this,slot));
         }
         if(layer)layerSection(box);
+        lookSection(box);
         Ui.button(box,"Ver la introducción",()->startActivity(new Intent(this,OnboardingActivity.class)));
         Ui.text(box,"Sin conexión a Internet ni copias de seguridad. Las notas se pierden al desinstalar o perder las claves del dispositivo. Esta alpha necesita pruebas físicas antes de guardar información importante.",13,Ui.MUTED);
     }
+    private void lookSection(LinearLayout box){
+        Ui.section(box,"Aspecto de Museful");
+        Ui.text(box,"Cambia las pantallas de la app. El tema de WhatsApp se ajusta aparte.",14,Ui.MUTED);
+        LinearLayout options=new LinearLayout(this);options.setBackground(Ui.shape(this,R.color.card,18,true));
+        int pad=Ui.dp(this,4);options.setPadding(pad,pad,pad,pad);box.addView(options);
+        String[] names={"Sistema","Claro","Oscuro"};
+        for(int i=0;i<names.length;i++){
+            final int which=i;boolean on=look(this)==i;
+            Runnable pick=()->{if(!on){look(which);show();}};
+            Button b=on?Ui.primary(options,names[i],pick):Ui.button(options,names[i],pick);
+            if(!on)b.setBackground(Ui.shape(this,R.color.card,14,false));
+            b.setSelected(on);b.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
+        }
+    }
     private void layerSection(LinearLayout box){
         Ui.section(box,"Capa sobre WhatsApp");
-        Switch enabled=new Switch(this);enabled.setText(R.string.show_buttons);enabled.setTextColor(Ui.TEXT);
+        Switch enabled=new Switch(this);enabled.setText(R.string.show_buttons);enabled.setTextColor(getColor(Ui.TEXT));
         enabled.setPadding(0,Ui.dp(this,10),0,Ui.dp(this,10));enabled.setChecked(Actions.prefs(this).getBoolean("enabled",true));
         enabled.setOnCheckedChangeListener((b,v)->Actions.prefs(this).edit().putBoolean("enabled",v).apply());box.addView(enabled);
         if(Layer.authorized(this)){
@@ -42,7 +68,7 @@ public final class HomeActivity extends Activity {
             Ui.button(box,"Abrir ajustes de Accesibilidad",()->Ui.launch(this,new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)));
         }
         String[] themes={"Como el sistema","Claro","Oscuro"};
-        Ui.button(box,"Tema de WhatsApp: "+themes[Actions.theme(this)]+"  ▾",()->new AlertDialog.Builder(this).setTitle("Tema de WhatsApp")
+        Ui.card(box,null,"Tema de WhatsApp",themes[Actions.theme(this)],null,true,()->new AlertDialog.Builder(this).setTitle("Tema de WhatsApp")
             .setSingleChoiceItems(themes,Actions.theme(this),(d,which)->{
                 Actions.prefs(this).edit().putInt("theme",which).apply();d.dismiss();show();
             }).setNegativeButton("Cancelar",null).show());

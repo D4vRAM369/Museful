@@ -1,4 +1,5 @@
 <resources>
+<!-- AppTheme queda para la capa; las pantallas usan Screen, que cambia entre claro y oscuro. -->
 <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
  <item name="android:fontFamily">sans</item>
  <item name="android:colorAccent">#C5F580</item>
@@ -8,6 +9,17 @@
  <item name="android:windowBackground">#111D1A</item>
  <item name="android:windowLightNavigationBar">false</item>
 </style>
+<style name="Screen" parent="android:style/Theme.Material.Light.NoActionBar">
+ <item name="android:fontFamily">sans</item>
+ <item name="android:colorAccent">@color/primary</item>
+ <item name="android:windowActionModeOverlay">true</item>
+ <item name="android:windowBackground">@color/bg</item>
+ <item name="android:statusBarColor">@color/bg</item>
+ <item name="android:navigationBarColor">@color/bg</item>
+ <item name="android:windowLightStatusBar">true</item>
+ <item name="android:windowLightNavigationBar">true</item>
+</style>
 <string name="show_buttons">Tapar los botones de WhatsApp</string>
+<string name="stuck">No se puede quitar. Sigue ahí.</string>
 <string name="review_note">Revisar nota privada</string>
 </resources>

@@ -5,7 +5,7 @@ import android.widget.*;
 import org.json.*;
 import java.util.*;
 
-public final class RemindersActivity extends Activity {
+public final class RemindersActivity extends Screen {
     private Calendar selected;
     @Override public void onCreate(Bundle b){super.onCreate(b);Layer.returnOnBack(this);getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);}
     @Override protected void onResume(){super.onResume();show();if(getIntent().getBooleanExtra("from_note",false)){getIntent().removeExtra("from_note");create();}}

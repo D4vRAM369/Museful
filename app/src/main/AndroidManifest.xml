@@ -9,13 +9,13 @@
  <application android:label="Museful" android:theme="@style/AppTheme" android:icon="@drawable/ic_museful"
   android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/extraction"
   android:usesCleartextTraffic="false" android:supportsRtl="true">
-  <activity android:name=".HomeActivity" android:exported="true">
+  <activity android:name=".HomeActivity" android:theme="@style/Screen" android:exported="true">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
   </activity>
-  <activity android:name=".OnboardingActivity" android:exported="false"/>
-  <activity android:name=".NotesActivity" android:exported="false" android:excludeFromRecents="true"/>
-  <activity android:name=".RemindersActivity" android:exported="false" android:excludeFromRecents="true"/>
-  <activity android:name=".ToolsActivity" android:exported="false"/>
+  <activity android:name=".OnboardingActivity" android:theme="@style/Screen" android:exported="false"/>
+  <activity android:name=".NotesActivity" android:theme="@style/Screen" android:exported="false" android:excludeFromRecents="true"/>
+  <activity android:name=".RemindersActivity" android:theme="@style/Screen" android:exported="false" android:excludeFromRecents="true"/>
+  <activity android:name=".ToolsActivity" android:theme="@style/Screen" android:exported="false"/>
   <receiver android:name=".ReminderReceiver" android:exported="false"/>
   <receiver android:name=".BootReceiver" android:exported="false">
    <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>

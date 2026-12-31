@@ -5,7 +5,7 @@ import android.net.Uri;
 import android.os.*;
 import android.widget.*;
 
-public final class ToolsActivity extends Activity {
+public final class ToolsActivity extends Screen {
     @Override public void onCreate(Bundle state){
         super.onCreate(state);Layer.returnOnBack(this);getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
         String tool=getIntent().getStringExtra("tool");

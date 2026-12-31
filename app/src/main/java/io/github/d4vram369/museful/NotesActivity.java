@@ -7,7 +7,7 @@ import android.view.WindowManager;
 import android.widget.*;
 import org.json.*;
 
-public final class NotesActivity extends Activity {
+public final class NotesActivity extends Screen {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private CancellationSignal signal;
     private boolean unlocked, authenticating, active, authorized;

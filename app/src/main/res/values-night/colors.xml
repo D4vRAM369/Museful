@@ -1,0 +1,12 @@
+<resources>
+ <color name="bg">#111D1A</color>
+ <color name="card">#1E3029</color>
+ <color name="text">#EAF2E7</color>
+ <color name="muted">#ACC1B1</color>
+ <color name="primary">#C5F580</color>
+ <color name="on_primary">#17372C</color>
+ <color name="ai">#3D3160</color>
+ <color name="on_ai">#D3C3F7</color>
+ <color name="line">#31473E</color>
+ <color name="chat">#5CD08F</color>
+</resources>
