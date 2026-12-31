@@ -1,4 +1,24 @@
-# Museful
+<p align="center">
+  <img src="assets/banner.png" alt="Museful: si se quedan, que sirvan. Notas y recordatorios en WhatsApp." width="100%">
+</p>
+
+<h1 align="center">Museful</h1>
+
+<p align="center">
+  <a href="https://github.com/D4vRAM369/Museful/releases/latest"><img alt="Última versión" src="https://img.shields.io/github/v/release/D4vRAM369/Museful?color=25644C&label=versi%C3%B3n"></a>
+  <img alt="Android 11 o posterior" src="https://img.shields.io/badge/Android-11%2B-25644C">
+  <img alt="Sin permiso de Internet" src="https://img.shields.io/badge/Internet-sin%20permiso-25644C">
+  <a href="LICENSE"><img alt="Licencia GPL-3.0" src="https://img.shields.io/badge/licencia-GPL--3.0-25644C"></a>
+</p>
+
+<p align="center">
+  <a href="#qué-versión-descargar">Descargar</a> ·
+  <a href="#instalación">Instalar</a> ·
+  <a href="#privacidad-y-permisos">Privacidad</a> ·
+  <a href="#límites-conocidos">Límites</a> ·
+  <a href="#compilar">Compilar</a> ·
+  <a href="#in-english">English</a>
+</p>
 
 **Dos botones tuyos encima de los de Meta AI y Muse en WhatsApp.**
 
@@ -7,6 +27,14 @@ Meta AI y Muse ocupan la esquina de tus chats. WhatsApp no te deja quitarlos y, 
 No modifica WhatsApp, no necesita root y no tiene acceso a Internet. El nombre viene de *Muse* + *useful*, «útil» en inglés.
 
 > Museful es un proyecto independiente. No tiene relación con WhatsApp ni con Meta, y no desactiva su IA: solo tapa sus dos botones.
+
+## Cómo se ve
+
+| Tus herramientas | Los dos botones | Qué hace cada uno |
+| :---: | :---: | :---: |
+| <img src="assets/inicio.png" alt="Portada de Museful con Secure Notes, RemindMe, Chat sin guardar y Respuestas rápidas" width="250"> | <img src="assets/botones.png" alt="Perfil Personal: Secure Notes arriba, sobre Meta AI, y RemindMe abajo, sobre Muse" width="250"> | <img src="assets/opciones.png" alt="Lista de siete opciones para el botón de Meta AI" width="250"> |
+
+Son capturas de la app. El WhatsApp del banner es una recreación, para no enseñar chats de nadie.
 
 ## Qué puedes poner en cada botón
 
@@ -59,6 +87,10 @@ c6863c829b122d841f538c6479e939c7d76c3809f0ee558fd3e73e393c846e75
 ```bash
 apksigner verify --print-certs Museful-<versión>.apk
 ```
+
+### Actualizar
+
+Instala el APK nuevo encima: conserva tus datos. Como Museful no tiene acceso a Internet, no puede avisarte de las versiones nuevas. Para enterarte, pulsa **Watch → Custom → Releases** en esta página.
 
 ## Privacidad y permisos
 
@@ -136,3 +168,9 @@ Si los botones dejan de aparecer o los originales asoman, abre una [incidencia](
 Copyright © 2026 D4vRAM369.
 
 Museful es software libre bajo la [GNU GPL v3.0](LICENSE). Puedes usarlo, estudiarlo, modificarlo y compartirlo. Si distribuyes una versión modificada, tienes que ofrecer también su código con la misma licencia. Se entrega sin garantía.
+
+## In English
+
+Museful is an Android app that places two buttons of your own over the Meta AI and Muse buttons in WhatsApp: encrypted notes, private reminders, a chat with an unsaved number, quick replies or any app you choose. It does not modify WhatsApp, needs no root and has no Internet permission. The full version uses an accessibility service only to find those two buttons and draw over them. The interface is in Spanish only.
+
+Museful is an independent project, not affiliated with WhatsApp or Meta. It covers the buttons; it does not turn off their AI.
