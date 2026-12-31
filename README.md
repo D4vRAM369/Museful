@@ -71,13 +71,14 @@ You need Android 11 or later.
 3. Open Museful and follow the introduction.
 4. Turn on the Museful service in the Accessibility settings.
 
-If Android does not let you turn on the service, open **Settings → Apps → Museful**, tap the three-dot menu and choose **Allow restricted settings**. Android sets this limit on apps installed from outside a store.
+**If Android does not let you turn on the service**, allow it by hand:
 
-**Play Protect may block Museful** because it declares an accessibility service. You do not need to turn Play Protect off: you can install it from a computer with USB debugging enabled:
+1. Open **Settings → Apps → Museful**.
+2. Tap the three dots in the top right corner.
+3. Choose **Allow restricted settings** and confirm.
+4. Go back to Accessibility and turn on the Museful service.
 
-```bash
-adb install -r Museful-<version>.apk
-```
+The option only appears after you have tried to turn on the service once. Android sets this limit on apps installed from outside a store.
 
 ### Verify the APK
 

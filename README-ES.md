@@ -71,13 +71,14 @@ Necesitas Android 11 o posterior.
 3. Abre Museful y sigue la introducción.
 4. Activa el servicio de Museful en los ajustes de Accesibilidad.
 
-Si Android no te deja activar el servicio, abre **Ajustes → Aplicaciones → Museful**, toca el menú de tres puntos y elige **Permitir ajustes restringidos**. Android pone ese límite a las apps instaladas fuera de una tienda.
+**Si Android no te deja activar el servicio**, permítelo a mano:
 
-**Play Protect puede bloquear Museful** porque declara un servicio de accesibilidad. No hace falta que desactives Play Protect: puedes instalarla desde un ordenador, con la depuración USB activada:
+1. Abre **Ajustes → Aplicaciones → Museful**.
+2. Toca los tres puntos de la esquina superior derecha.
+3. Elige **Permitir ajustes restringidos** y confirma.
+4. Vuelve a Accesibilidad y activa el servicio de Museful.
 
-```bash
-adb install -r Museful-<versión>.apk
-```
+La opción solo aparece después de haber intentado activar el servicio una vez. Android pone este límite a las apps instaladas fuera de una tienda.
 
 ### Comprobar el APK
 
