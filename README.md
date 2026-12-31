@@ -27,8 +27,8 @@
 Museful covers them with whatever you choose: a note, a reminder or another app. It does not modify WhatsApp, needs no root and has no Internet access.
 
 > Museful is an independent project. It is not affiliated with WhatsApp or Meta, and it does not turn off their AI: it only covers the two buttons.
->
-> **The app's interface is in Spanish only for now.** This page gives the Spanish name of each option.
+
+The app is in English and Spanish and follows your phone's language. On Android 13 or later you can choose another one for Museful alone in **Settings → Apps → Museful → Language**.
 
 ## Why it exists
 
@@ -44,23 +44,23 @@ So I turned the idea around: if I could not remove them, I could at least stop s
 
 | Your tools | The two buttons | What each one does |
 | :---: | :---: | :---: |
-| <img src="assets/inicio.png" alt="Museful home screen with Secure Notes, RemindMe, Chat sin guardar and Respuestas rápidas" width="250"> | <img src="assets/botones.png" alt="Personal profile: Secure Notes on top, over Meta AI, and RemindMe below, over Muse" width="250"> | <img src="assets/opciones.png" alt="List of seven options for the Meta AI button" width="250"> |
+| <img src="assets/home-en.png" alt="Museful home screen with Secure Notes, RemindMe, Unsaved chat and Quick replies" width="250"> | <img src="assets/buttons-en.png" alt="Personal profile: Secure Notes on top, over Meta AI, and RemindMe below, over Muse" width="250"> | <img src="assets/options-en.png" alt="List of seven options for the Meta AI button" width="250"> |
 
 These are screenshots of the app. The WhatsApp screen in the banner is a recreation, so that nobody's chats are shown.
 
 ## What you can put on each button
 
-| Option | In the app | What it does |
-| --- | --- | --- |
-| **Secure Notes** | Secure Notes | Encrypted notes. They open with your fingerprint or PIN and lock when you leave. |
-| **RemindMe** | RemindMe | Alerts you at the time you choose without showing the text in the notification. |
-| **Unsaved chat** | Chat sin guardar | Message a number without adding it to your contacts. |
-| **Quick replies** | Respuestas rápidas | Pick one of your phrases, edit it and send it to any chat. |
-| **Open app** | Abrir aplicación | Opens the installed app you choose. |
-| **Remove button** | Quitar botón | Covers it with WhatsApp's background color. |
-| **Keep WhatsApp's** | Dejar el de WhatsApp | Leaves it as it is. |
+| Option | What it does |
+| --- | --- |
+| **Secure Notes** | Encrypted notes. They open with your fingerprint or PIN and lock when you leave. |
+| **RemindMe** | Alerts you at the time you choose without showing the text in the notification. |
+| **Unsaved chat** | Message a number without adding it to your contacts. |
+| **Quick replies** | Pick one of your phrases, edit it and send it to any chat. |
+| **Open app** | Opens the installed app you choose. |
+| **Remove button** | Covers it with WhatsApp's background color. |
+| **Keep WhatsApp's** | Leaves it as it is. |
 
-There are three profiles (Personal, WhatsApp and A tu gusto, "your way"), each with its own pair of buttons. You can also open the tools from the app itself.
+There are three profiles (Personal, WhatsApp and Your way), each with its own pair of buttons. You can also open the tools from the app itself.
 
 ## Installation
 
@@ -97,7 +97,7 @@ Install the new APK over the old one: your data is kept. Museful has no Internet
 
 ## Privacy and permissions
 
-The Accessibility permission is broad: it allows reading the active window, including your conversations. Museful uses it only to find the two buttons and place itself over them. It does not record conversations and, without Internet permission, it cannot send anything on its own. The code is here for you to check, above all [`MuseService.java`](app/src/layer/java/io/github/d4vram369/museful/MuseService.java).
+The Accessibility permission is broad: it allows reading the active window, including your conversations. Museful uses it only to find the two buttons and place itself over them. It does not record conversations and, without Internet permission, it cannot send anything on its own. The code is here for you to check, above all [`MuseService.java`](app/src/main/java/io/github/d4vram369/museful/MuseService.java).
 
 | Permission | What for |
 | --- | --- |
@@ -119,7 +119,7 @@ Encryption does not protect a phone that is already compromised, nor what your k
 
 ## Backup
 
-**Uninstalling Museful deletes everything that is not in an exported backup.** Make one from **Copia de seguridad → Exportar o importar** (Backup → Export or import).
+**Uninstalling Museful deletes everything that is not in an exported backup.** Make one from **Backup → Export or import**.
 
 The backup holds your notes, reminders, phrases and settings in a file encrypted with a password you choose. Importing it adds its content to what you already have, without deleting or duplicating anything. Settings are replaced.
 
@@ -134,7 +134,6 @@ The backup holds your notes, reminders, phrases and settings in a file encrypted
 - **The original buttons may show for an instant** when you go back from Updates to Chats, and also in Recents. On Android 13 or earlier, also when unlocking the phone.
 - **With TalkBack** the buttons work, but the original ones show when you switch tabs.
 - **Force-stopping** Museful cancels scheduled reminders.
-- **The interface is in Spanish only.**
 
 ## Building
 
@@ -158,8 +157,7 @@ python3 tests/colors_check.py
 
 | Folder | Contents |
 | --- | --- |
-| `app/src/main` | The app and its tools |
-| `app/src/layer` | The service that places the buttons |
+| `app/src/main` | The app, its tools and the service that places the buttons |
 | `tests` | Tests that run on the computer |
 
 ## Contributing

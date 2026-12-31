@@ -28,6 +28,8 @@ Museful los tapa con lo que tú elijas: una nota, un recordatorio u otra app. No
 
 > Museful es un proyecto independiente. No tiene relación con WhatsApp ni con Meta, y no desactiva su IA: solo tapa sus dos botones.
 
+La app está en español e inglés y sigue el idioma del móvil. En Android 13 o posterior puedes elegir otro solo para Museful en **Ajustes → Aplicaciones → Museful → Idioma**.
+
 ## Por qué existe
 
 Estaba harto de los iconos de Meta AI y Muse, y mi primera idea fue la más simple: eliminarlos y ya.
@@ -95,7 +97,7 @@ Instala el APK nuevo encima: conserva tus datos. Como Museful no tiene acceso a 
 
 ## Privacidad y permisos
 
-El permiso de Accesibilidad es amplio: permite consultar la ventana activa, también tus conversaciones. Museful lo usa solo para localizar los dos botones y colocarse encima. No registra conversaciones y, como no tiene permiso de Internet, no puede enviar nada por su cuenta. El código está aquí para que lo compruebes, sobre todo [`MuseService.java`](app/src/layer/java/io/github/d4vram369/museful/MuseService.java).
+El permiso de Accesibilidad es amplio: permite consultar la ventana activa, también tus conversaciones. Museful lo usa solo para localizar los dos botones y colocarse encima. No registra conversaciones y, como no tiene permiso de Internet, no puede enviar nada por su cuenta. El código está aquí para que lo compruebes, sobre todo [`MuseService.java`](app/src/main/java/io/github/d4vram369/museful/MuseService.java).
 
 | Permiso | Para qué |
 | --- | --- |
@@ -132,7 +134,6 @@ La copia incluye notas, recordatorios, frases y ajustes en un archivo cifrado co
 - **Los originales pueden verse un instante** al volver con «atrás» de Novedades a Chats, y también en Recientes. En Android 13 o anterior, además, al desbloquear el móvil.
 - **Con TalkBack** los botones funcionan, pero los originales se ven al cambiar de pestaña.
 - **Forzar la detención** de Museful cancela los avisos programados.
-- **La interfaz está solo en español.**
 
 ## Compilar
 
@@ -156,8 +157,7 @@ python3 tests/colors_check.py
 
 | Carpeta | Contenido |
 | --- | --- |
-| `app/src/main` | La app y sus herramientas |
-| `app/src/layer` | El servicio que coloca los botones |
+| `app/src/main` | La app, sus herramientas y el servicio que coloca los botones |
 | `tests` | Pruebas que se ejecutan en el ordenador |
 
 ## Contribuir
