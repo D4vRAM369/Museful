@@ -19,7 +19,7 @@ public final class MuseService extends AccessibilityService implements SharedPre
     private WindowManager windows;
     private SharedPreferences settings;
     private final BroadcastReceiver screenOff=new BroadcastReceiver(){
-        @Override public void onReceive(Context c,Intent i){handler.removeCallbacks(refresh);handler.removeCallbacks(gone);outside=true;lift();leave();}
+        @Override public void onReceive(Context c,Intent i){handler.removeCallbacks(refresh);handler.removeCallbacks(gone);outside=true;lift();rest();}
     };
     private boolean screenReceiver;
     private final Runnable refresh=this::refresh;
@@ -58,6 +58,8 @@ public final class MuseService extends AccessibilityService implements SharedPre
     private long raise;         // límite para levantarlo pase lo que pase
     private boolean outside=true;
     private long leaving;       // cuándo dejaron de verse los botones dentro de WhatsApp
+    private boolean asleep;     // pantalla bloqueada con el inicio de WhatsApp debajo: las copias siguen pegadas a él
+    private long changed=-5000; // último giro o cambio de tema: WhatsApp rehace su ventana, no abre un chat
     @Override protected void onServiceConnected(){
         windows=getSystemService(WindowManager.class);settings=Actions.prefs(this);
         settings.registerOnSharedPreferenceChangeListener(this);
@@ -85,7 +87,7 @@ public final class MuseService extends AccessibilityService implements SharedPre
             if(state&&(event.getContentChangeTypes()&AccessibilityEvent.CONTENT_CHANGE_TYPE_PANE_TITLE)!=0){
                 titled=event.getEventTime();pager=null;
                 veil.animate().cancel();veil.setAlpha(1);
-                handler.removeCallbacks(unveil);handler.postDelayed(unveil,130);
+                handler.removeCallbacks(unveil);handler.postDelayed(unveil,Math.max(130,changed+400-SystemClock.uptimeMillis()));
                 handler.removeCallbacks(refresh);handler.postDelayed(refresh,30); // consultar ahora retrasaría el fundido
                 return;
             }
@@ -102,6 +104,12 @@ public final class MuseService extends AccessibilityService implements SharedPre
                 return;
             }
         }
+        if(asleep){
+            // WhatsApp vuelve a dibujarse antes de que se vaya la pantalla de bloqueo, a veces con otra superficie.
+            glue();
+            if(locked())return;
+            asleep=false;hold=SystemClock.uptimeMillis()+600; // la de bloqueo aún puede figurar como activa: no es haber salido
+        }
         // Sin botones propios en pantalla, la ventana nueva es de WhatsApp: su hora marca el inicio de la animación.
         if(event.getEventType()==AccessibilityEvent.TYPE_WINDOWS_CHANGED&&buttons[0]==null
                 &&(event.getWindowChanges()&AccessibilityEvent.WINDOWS_CHANGE_ADDED)!=0){
@@ -112,7 +120,7 @@ public final class MuseService extends AccessibilityService implements SharedPre
         // chat llega unos 100 ms después, demasiado tarde.
         if(event.getEventType()==AccessibilityEvent.TYPE_WINDOWS_CHANGED&&event.getWindowId()==home&&home!=-1
                 &&(event.getWindowChanges()&AccessibilityEvent.WINDOWS_CHANGE_REMOVED)!=0&&curtain==null&&!sliding
-                &&mask!=null&&mask.getAlpha()==1&&SystemClock.uptimeMillis()-used>1000&&alone())slide(false,event.getEventTime()+27); // retraso medido en el Pixel: entre 23 y 31 ms
+                &&mask!=null&&mask.getAlpha()==1&&SystemClock.uptimeMillis()-used>1000&&SystemClock.uptimeMillis()-changed>1200&&!locked()&&alone())slide(false,event.getEventTime()+27); // retraso medido en el Pixel: entre 23 y 31 ms
         if(state&&"com.whatsapp.home.ui.HomeActivity".equals(name))opening();
         else if(state&&name.startsWith("com.whatsapp.")){
             outside=false;
@@ -152,7 +160,7 @@ public final class MuseService extends AccessibilityService implements SharedPre
         else if(!handler.hasCallbacks(refresh))handler.postDelayed(refresh,50);
     }
     @Override public void onInterrupt(){leave();}
-    @Override public void onSharedPreferenceChanged(SharedPreferences p,String key){if("last".equals(key))return;leave();handler.removeCallbacks(refresh);handler.post(refresh);}
+    @Override public void onSharedPreferenceChanged(SharedPreferences p,String key){if(key!=null&&key.startsWith("last"))return;leave();handler.removeCallbacks(refresh);handler.post(refresh);}
     private static int[] rect(AccessibilityNodeInfo root,String id,boolean clickable){
         List<AccessibilityNodeInfo> nodes=root.findAccessibilityNodeInfosByViewId("com.whatsapp:id/"+id);
         int[] found=null;
@@ -167,7 +175,7 @@ public final class MuseService extends AccessibilityService implements SharedPre
     }
     /** WhatsApp avisa al empezar a abrirse, mucho antes de que sus botones estén en su sitio. */
     private void opening(){
-        if(windows==null||!settings.getBoolean("enabled",true)||getSystemService(android.app.KeyguardManager.class).isKeyguardLocked())return;
+        if(windows==null||!settings.getBoolean("enabled",true)||locked())return;
         if("original".equals(Actions.get(this,0))&&"original".equals(Actions.get(this,1)))return;
         if(curtain!=null)return;
         if(!outside){if(mask==null||mask.getAlpha()==0||sliding&&!entering)slide(true,arrival());return;}
@@ -395,17 +403,18 @@ public final class MuseService extends AccessibilityService implements SharedPre
         if(last!=null&&Arrays.equals(last[0],a)&&Arrays.equals(last[1],b)&&Arrays.equals(last[2],chat))return;
         last=new int[][]{a,b,chat};unmask();unglue();
         Rect screen=windows.getCurrentWindowMetrics().getBounds();
-        StringBuilder text=new StringBuilder(screen.width()+","+screen.height());
-        for(int[] box:last)for(int v:box)text.append(',').append(v);
-        settings.edit().putString("last",text.toString()).apply();
+        StringBuilder text=new StringBuilder();
+        for(int[] box:last)for(int v:box)text.append(text.length()==0?"":",").append(v);
+        settings.edit().putString(spot(screen),text.toString()).apply();
     }
+    /** Una posición guardada por cada orientación: al girar, los botones van directos a su sitio. */
+    private static String spot(Rect screen){return "last."+screen.width()+"x"+screen.height();}
     private void recall(){
         last=null;
-        String[] v=settings.getString("last","").split(",");
-        Rect screen=windows.getCurrentWindowMetrics().getBounds();
-        if(v.length!=14||!v[0].equals(""+screen.width())||!v[1].equals(""+screen.height()))return;
+        String[] v=settings.getString(spot(windows.getCurrentWindowMetrics().getBounds()),"").split(",");
+        if(v.length!=12)return;
         int[][] boxes=new int[3][4];
-        for(int i=0;i<12;i++)boxes[i/4][i%4]=Integer.parseInt(v[i+2]);
+        for(int i=0;i<12;i++)boxes[i/4][i%4]=Integer.parseInt(v[i]);
         last=boxes;
     }
     /** La ventana se crea antes de necesitarla y se deja transparente: crearla tarda más que el cambio de panel. */
@@ -522,8 +531,21 @@ public final class MuseService extends AccessibilityService implements SharedPre
         AccessibilityNodeInfo tab=tab(root);if(tab==null)return false;
         tab.recycle();return true;
     }
+    /** También con la pantalla apagada: Android puede tardar en dar el bloqueo por puesto. */
+    private boolean locked(){
+        return getSystemService(android.app.KeyguardManager.class).isKeyguardLocked()||!getSystemService(PowerManager.class).isInteractive();
+    }
+    /**
+     * Al bloquear se retira lo que va por encima de todo, o se vería sobre la pantalla de bloqueo. Las copias se quedan:
+     * pertenecen a la ventana de WhatsApp, que está debajo, y así los originales ya salen tapados al desbloquear.
+     */
+    private void rest(){
+        if(asleep){outside=false;return;}
+        if(glued==null||buttons[0]==null||sliding){leave();return;}
+        loose();unmask();seen=null;leaving=0;outside=false;asleep=true;
+    }
     private void leave(){
-        clear();unglue();seen=null;leaving=0;away=false;unmask();
+        asleep=false;clear();unglue();seen=null;leaving=0;away=false;unmask();
     }
     /**
      * Otra pantalla de WhatsApp. Suele detectarse antes de que empiece la animación, con el inicio aún a la vista:
@@ -536,8 +558,9 @@ public final class MuseService extends AccessibilityService implements SharedPre
         if(now-leaving>=400&&now>=hold){clear();leaving=0;}else handler.postDelayed(refresh,20);
     }
     private void refresh(){
-        if(sliding&&!getSystemService(android.app.KeyguardManager.class).isKeyguardLocked())return;
-        if(windows==null||settings==null||getSystemService(android.app.KeyguardManager.class).isKeyguardLocked()||!settings.getBoolean("enabled",true)){leave();return;}
+        if(sliding&&!locked())return;
+        if(windows==null||settings==null||!settings.getBoolean("enabled",true)){leave();return;}
+        if(locked()){rest();return;}
         List<AccessibilityWindowInfo> all=getWindows();
         for(AccessibilityWindowInfo w:all){
             if(w.getType()==AccessibilityWindowInfo.TYPE_INPUT_METHOD){
@@ -626,7 +649,21 @@ public final class MuseService extends AccessibilityService implements SharedPre
         return theme==2||theme==0&&(getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES;
     }
     @Override public void onConfigurationChanged(Configuration c){
-        super.onConfigurationChanged(c);leave();recall();handler.removeCallbacks(refresh);handler.postDelayed(refresh,100);
+        super.onConfigurationChanged(c);handler.removeCallbacks(refresh);
+        boolean up=(buttons[0]!=null||buttons[1]!=null)&&!sliding;
+        changed=SystemClock.uptimeMillis();recall();
+        if(!up||last==null){
+            leave();
+            // Primera vez en esta orientación: sin posiciones guardadas, tapa como al abrir WhatsApp.
+            if(up){outside=true;hold=0;opening();}
+            handler.postDelayed(refresh,100);return;
+        }
+        // Al girar o cambiar de tema, los botones no se quitan: se mueven y se rehace lo que lleva color de fondo.
+        unmask();unglue();unbar();nav=null;seen=null;leaving=0;hold=changed+600;
+        prepare();show();
+        // WhatsApp rehace su pantalla y sus botones suben hasta su sitio: asomarían por debajo de los de Museful.
+        if(veil!=null){veil.setAlpha(1);handler.removeCallbacks(unveil);handler.postDelayed(unveil,400);}
+        handler.postDelayed(refresh,650);
     }
     // Accessibility bounds are physical screen coordinates, including in RTL layouts.
     @android.annotation.SuppressLint("RtlHardcoded")
