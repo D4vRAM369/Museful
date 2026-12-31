@@ -94,7 +94,11 @@ apksigner verify --print-certs Museful-<versión>.apk
 
 ### Actualizar
 
-Instala el APK nuevo encima: conserva tus datos. Como Museful no tiene acceso a Internet, no puede avisarte de las versiones nuevas. Para enterarte, pulsa **Watch → Custom → Releases** en esta página.
+Instala el APK nuevo encima: conserva tus datos. Como Museful no tiene acceso a Internet, no puede avisarte de las versiones nuevas. Tienes tres formas de enterarte:
+
+- En la app, toca **Buscar actualizaciones**: abre la última versión en tu navegador.
+- Añade `https://github.com/D4vRAM369/Museful` a [Obtainium](https://github.com/ImranR98/Obtainium), una app aparte que te avisa y descarga la versión nueva.
+- En esta página, pulsa **Watch → Custom → Releases**.
 
 ## Privacidad y permisos
 

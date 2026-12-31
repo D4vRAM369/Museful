@@ -17,7 +17,7 @@ public final class HomeActivity extends Screen {
     @Override protected void onResume(){super.onResume();if(!isFinishing())show();}
     private void show(){
         if(scroll!=null)position=scroll.getScrollY();
-        LinearLayout box=Ui.page(this,getString(R.string.home_title),"Museful 1.1.0");
+        LinearLayout box=Ui.page(this,getString(R.string.home_title),"Museful "+Links.version(this));
         scroll=(ScrollView)box.getParent();
         // Antes del primer dibujo: con post() se vería un fotograma desde arriba.
         ScrollView fresh=scroll;
@@ -47,6 +47,13 @@ public final class HomeActivity extends Screen {
         Ui.section(box,getString(R.string.backup));
         Ui.text(box,getString(R.string.backup_text),14,Ui.MUTED);
         Ui.button(box,getString(R.string.backup_open),()->startActivity(new Intent(this,BackupActivity.class)));
+        Ui.section(box,getString(R.string.updates));
+        Ui.text(box,getString(R.string.updates_text,Links.version(this)),14,Ui.MUTED);
+        Ui.button(box,getString(R.string.updates_open),()->Links.updates(this));
+        Ui.section(box,getString(R.string.idea));
+        Ui.text(box,getString(R.string.idea_text),14,Ui.MUTED);
+        Ui.button(box,getString(R.string.idea_open),()->Links.suggest(this));
+        Ui.section(box,getString(R.string.about));
         Ui.button(box,getString(R.string.intro_open),()->startActivity(new Intent(this,OnboardingActivity.class)));
         Ui.text(box,getString(R.string.offline_note),13,Ui.MUTED);
     }

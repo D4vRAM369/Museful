@@ -203,4 +203,21 @@
 <string name="password_short">Usa al menos %1$d caracteres</string>
 <string name="import_summary">Notas: %1$d\nRecordatorios: %2$d\nFrases: %3$d\n\nSe suman a lo que ya tienes. Tus ajustes se cambian por los de la copia.</string>
 <string name="scene_try">%1$s: intentar quitarlo</string>
+<string name="updates">Actualizaciones</string>
+<string name="updates_text">Tienes la %1$s. El botón abre la última versión en tu navegador. Si es más nueva, descarga el APK e instálalo encima: conservas tus datos.</string>
+<string name="updates_open">Buscar actualizaciones</string>
+<string name="idea">¿Tienes una idea para la app?</string>
+<string name="idea_text">Se abre GitHub con la sugerencia ya empezada. Necesitas una cuenta de GitHub y lo que publiques lo verá todo el mundo.</string>
+<string name="idea_open">Añadir sugerencia</string>
+<string name="idea_issue_title">Sugerencia:</string>
+<string name="idea_issue_body">&lt;!-- Esto es público: no incluyas datos personales. -->\n\n### ¿Qué te gustaría que hiciera Museful?\n\n\n\n### ¿Para qué lo usarías?\n\n\n\n---\nMuseful %1$s</string>
+<string name="about">Sobre Museful</string>
+<string name="intro_updates">Tú buscas las actualizaciones.</string>
+<string name="intro_updates_text">Museful no tiene acceso a Internet, así que no puede avisarte de que hay una versión nueva. Lo compruebas tú con un botón.</string>
+<string name="intro_updates_why">Por qué a mano</string>
+<string name="intro_updates_why_text">Para tapar los botones, Museful puede leer la pantalla. Sin Internet, no puede enviar a nadie lo que lee.</string>
+<string name="intro_updates_how">Cómo se hace</string>
+<string name="intro_updates_how_text">En la portada, toca «Buscar actualizaciones». Tu navegador abre la última versión en GitHub.</string>
+<string name="intro_updates_alert">Si prefieres un aviso</string>
+<string name="intro_updates_alert_text">Obtainium es una app aparte que vigila GitHub y te avisa por ti.</string>
 </resources>

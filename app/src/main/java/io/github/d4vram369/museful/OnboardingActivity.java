@@ -4,9 +4,9 @@ import android.os.*;
 import android.view.*;
 import android.widget.*;
 
-/** Introducción: el problema, la idea, todo lo que hace, tus botones y el permiso para taparlos. */
+/** Introducción: el problema, la idea, todo lo que hace, tus botones, las actualizaciones y el permiso para taparlos. */
 public final class OnboardingActivity extends Screen {
-    private static final int LAST=4;
+    private static final int LAST=5;
     private int step;
     private boolean entering=true; // los botones solo giran al llegar al paso, no al redibujarlo
     @Override protected void onCreate(Bundle b){super.onCreate(b);if(b!=null){step=b.getInt("step");entering=false;}}
@@ -23,7 +23,8 @@ public final class OnboardingActivity extends Screen {
             Ui.title(box,getString(R.string.intro_pick_title));
             Ui.text(box,getString(R.string.intro_pick_text),16,Ui.TEXT);
             Slots.show(this,box,this::show);
-        }else permission(box);
+        }else if(step==4)updates(box);
+        else permission(box);
         entering=false;
         // Empuja los botones al final si sobra pantalla; si falta, se llega desplazando.
         box.addView(new Space(this),new LinearLayout.LayoutParams(-1,0,1));
@@ -68,6 +69,13 @@ public final class OnboardingActivity extends Screen {
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,Ui.dp(this,8),0,Ui.dp(this,14));box.addView(profiles,lp);
         Ui.text(profiles,getString(R.string.intro_profiles),15,Ui.TEXT).setTypeface(Ui.MEDIUM);
         Ui.text(profiles,getString(R.string.intro_profiles_text),14,Ui.MUTED).setLineSpacing(Ui.dp(this,4),1);
+    }
+    private void updates(LinearLayout box){
+        Ui.title(box,getString(R.string.intro_updates));
+        Ui.text(box,getString(R.string.intro_updates_text),16,Ui.TEXT);
+        item(box,R.drawable.ic_lock,getString(R.string.intro_updates_why),getString(R.string.intro_updates_why_text));
+        item(box,R.drawable.ic_open,getString(R.string.intro_updates_how),getString(R.string.intro_updates_how_text));
+        item(box,R.drawable.ic_bell,getString(R.string.intro_updates_alert),getString(R.string.intro_updates_alert_text));
     }
     private void permission(LinearLayout box){
         boolean ready=Layer.authorized(this);

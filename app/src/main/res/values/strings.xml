@@ -205,4 +205,21 @@
 <string name="scene_try">%1$s: try to remove it</string>
 <string name="tool_notes" translatable="false">Secure Notes</string>
 <string name="tool_remind" translatable="false">RemindMe</string>
+<string name="updates">Updates</string>
+<string name="updates_text">You have %1$s. The button opens the latest version in your browser. If it\'s newer, download the APK and install it over this one: you keep your data.</string>
+<string name="updates_open">Check for updates</string>
+<string name="idea">Got an idea for the app?</string>
+<string name="idea_text">GitHub opens with your suggestion already started. You need a GitHub account, and anyone can see what you post.</string>
+<string name="idea_open">Add a suggestion</string>
+<string name="idea_issue_title">Suggestion:</string>
+<string name="idea_issue_body">&lt;!-- This is public: don\'t include personal details. -->\n\n### What would you like Museful to do?\n\n\n\n### What would you use it for?\n\n\n\n---\nMuseful %1$s</string>
+<string name="about">About Museful</string>
+<string name="intro_updates">You check for updates.</string>
+<string name="intro_updates_text">Museful has no Internet access, so it can\'t tell you when there\'s a new version. You check with a button.</string>
+<string name="intro_updates_why">Why by hand</string>
+<string name="intro_updates_why_text">To cover the buttons, Museful can read the screen. Without Internet, it can\'t send what it reads to anyone.</string>
+<string name="intro_updates_how">How to do it</string>
+<string name="intro_updates_how_text">On the home screen, tap “Check for updates”. Your browser opens the latest version on GitHub.</string>
+<string name="intro_updates_alert">If you want an alert</string>
+<string name="intro_updates_alert_text">Obtainium is a separate app that watches GitHub and alerts you.</string>
 </resources>

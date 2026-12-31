@@ -94,7 +94,11 @@ apksigner verify --print-certs Museful-<version>.apk
 
 ### Updating
 
-Install the new APK over the old one: your data is kept. Museful has no Internet access, so it cannot tell you about new versions. To find out, choose **Watch → Custom → Releases** on this page.
+Install the new APK over the old one: your data is kept. Museful has no Internet access, so it cannot tell you about new versions. There are three ways to find out:
+
+- In the app, tap **Check for updates**: it opens the latest version in your browser.
+- Add `https://github.com/D4vRAM369/Museful` to [Obtainium](https://github.com/ImranR98/Obtainium), a separate app that alerts you and downloads the new version.
+- On this page, choose **Watch → Custom → Releases**.
 
 ## Privacy and permissions
 
